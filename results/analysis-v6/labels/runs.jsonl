@@ -1,0 +1,2 @@
+{"time": "2026-11-19 06:19:35", "step": "seed", "quick": false, "seconds": 0.1, "commit": "1f64dd7", "python": "3.12.13", "args": {"from_run": "analysis-v4", "copied": ["tags.parquet", "extrinsic.json", "angle_calib.json"], "already_there": []}}
+{"time": "2026-11-19 06:21:54", "step": "labels-label", "quick": false, "seconds": 138.4, "commit": "1f64dd7", "python": "3.12.13", "args": {"what": "label", "takes": null, "model": "pi3x", "profiles": "analysis-v6/profiles", "params": "analysis-v4", "sets": null}}
