@@ -12,6 +12,11 @@ from .. import common as C
 
 
 def out() -> Path:
+    """results/<run>/paper, or TCC_PAPER_OUT (the figure picker's previews: never the real folder)."""
+    d = os.environ.get("TCC_PAPER_OUT")
+    if d:
+        Path(d).mkdir(parents=True, exist_ok=True)
+        return Path(d)
     return C.out_dir("paper")
 
 

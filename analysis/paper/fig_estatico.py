@@ -48,7 +48,14 @@ def pathlib_name(f):
     return Path(f).stem
 
 
-def run():
+def run(rec_key=None, start=None, dur=None):
+    """rec_key '<take>/<recording>' (default REC), start = s after the first radar frame (default: the DUR window with
+    the most tag sightings), dur (default DUR). The figure picker's slot 'parado' sets them (slots.args)."""
+    global REC, DUR
+    if rec_key:
+        REC = tuple(rec_key.split("/"))
+    if dur:
+        DUR = float(dur)
     rec = [r for r in C.recordings(REC[0]) if r.file.stem == REC[1]][0]
     rd = C.load_radar(rec)
     t, rng = rd.t, rd.range_m - R.range_bias()
@@ -57,7 +64,8 @@ def run():
            & (tg.t_host >= t[0]) & (tg.t_host <= t[-1])].copy()
     ts = q.t_host.to_numpy()
     t0s = np.arange(t[0], t[-1] - DUR, 0.25)
-    t0 = float(t0s[int(np.argmax([((ts >= a) & (ts < a + DUR)).sum() for a in t0s]))])
+    t0 = float(t0s[int(np.argmax([((ts >= a) & (ts < a + DUR)).sum() for a in t0s]))]) if start is None \
+        else float(t[0] + float(start))
     x = rd.cube.astype(np.complex128)
     x = x - x.mean(0, keepdims=True)                                # the still scene removed
     Pm = (np.abs(x) ** 2).sum(1).mean(1)                            # (n, B) moving power

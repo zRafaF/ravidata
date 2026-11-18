@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Figure picker — TCC 2</title>
+<style>
+  :root { --ink:#22303c; --mute:#6b7b88; --soft:#eef1f5; --line:#d5dbe2; --blue:#0a6cbf; --orange:#c2571a;
+          --red:#b0453a; --grey:#8a96a3; --light:#c9d1d9; --green:#1a8f5a; --bg:#f7f8fa; }
+  * { box-sizing: border-box; }
+  body { margin:0; font: 13px/1.4 "Segoe UI", Arial, "Liberation Sans", sans-serif; color:var(--ink); background:var(--bg); }
+  #app { display:grid; grid-template-columns: 290px 1fr; height:100vh; }
+  #side { border-right:1px solid var(--line); background:#fff; overflow:auto; display:flex; flex-direction:column; }
+  #side h1 { font-size:15px; margin:14px 14px 4px; }
+  #side .sub { color:var(--mute); margin:0 14px 10px; font-size:12px; }
+  .slot { margin:6px 10px; padding:9px 10px; border:1px solid var(--line); border-radius:8px; cursor:pointer; background:#fff; }
+  .slot:hover { border-color:#aab6c2; }
+  .slot.sel { border-color:var(--blue); box-shadow:0 0 0 2px rgba(10,108,191,.15); }
+  .slot .t { font-weight:600; display:flex; justify-content:space-between; gap:6px; }
+  .slot .figs { margin-top:3px; }
+  .chip { display:inline-block; font-size:11px; padding:0 6px; border-radius:9px; background:var(--soft); color:var(--mute); margin:1px 2px 1px 0; }
+  .slot .p { color:var(--mute); font-size:12px; margin-top:4px; word-break:break-word; }
+  .slot .n { font-size:12px; margin-top:3px; font-style:italic; color:#4b5a66; }
+  .badge { font-size:10px; padding:1px 6px; border-radius:9px; background:#e7f0fa; color:var(--blue); white-space:nowrap; }
+  .badge.def { background:var(--soft); color:var(--mute); }
+  #hist { margin:8px 10px 14px; font-size:12px; color:var(--mute); }
+  #hist summary { cursor:pointer; }
+  #hist li { margin:3px 0; }
+  #main { overflow:auto; padding:14px 18px 40px; }
+  .head h2 { margin:0; font-size:17px; }
+  .head .hint { color:var(--mute); margin:3px 0 10px; max-width:1000px; }
+  .bar { display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin:8px 0; }
+  .bar label { color:var(--mute); }
+  select, input[type=number], input[type=text], textarea { font:inherit; padding:4px 6px; border:1px solid var(--line); border-radius:6px; background:#fff; color:var(--ink); }
+  input[type=number] { width:78px; }
+  button { font:inherit; padding:5px 11px; border:1px solid var(--line); border-radius:6px; background:#fff; cursor:pointer; color:var(--ink); }
+  button:hover { border-color:#9fb0c0; }
+  button.primary { background:var(--blue); border-color:var(--blue); color:#fff; }
+  button.primary:hover { background:#085a9f; }
+  button.warn { background:var(--orange); border-color:var(--orange); color:#fff; }
+  button:disabled { opacity:.5; cursor:default; }
+  .readout { font-variant-numeric: tabular-nums; color:var(--ink); background:#fff; border:1px solid var(--line); border-radius:6px; padding:4px 8px; }
+  .card { background:#fff; border:1px solid var(--line); border-radius:8px; padding:8px 10px; }
+  .card h3 { margin:0 0 6px; font-size:12px; color:var(--mute); font-weight:600; text-transform:uppercase; letter-spacing:.03em; }
+  #tl { width:100%; height:240px; display:block; cursor:crosshair; border-radius:4px; }
+  #strip { width:100%; height:44px; display:block; margin-top:2px; }
+  .zoomrow { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px; }
+  .zoomrow canvas { width:100%; height:170px; display:block; }
+  .row { display:grid; grid-template-columns: 360px 1fr 250px; gap:10px; margin-top:10px; align-items:start; }
+  #cam { width:100%; display:block; border-radius:4px; background:#ddd; min-height:200px; }
+  #prof { width:100%; height:250px; display:block; }
+  #dir { width:230px; height:230px; display:block; image-rendering:pixelated; background:#fafafa; border:1px solid var(--line); }
+  .legend { display:flex; flex-wrap:wrap; gap:4px 12px; font-size:12px; color:var(--mute); margin-top:6px; }
+  .sw { display:inline-block; width:10px; height:10px; border-radius:50%; vertical-align:-1px; margin-right:4px; }
+  .sq { display:inline-block; width:12px; height:9px; vertical-align:-1px; margin-right:4px; }
+  .stats { display:grid; grid-template-columns: 1fr 1fr; gap:10px; margin-top:10px; }
+  table.kv { border-collapse:collapse; width:100%; }
+  table.kv td { padding:2px 4px; border-bottom:1px solid var(--soft); }
+  table.kv td:last-child { text-align:right; font-variant-numeric: tabular-nums; }
+  .good { color:var(--green); font-weight:600; } .bad { color:var(--red); font-weight:600; }
+  #pickbar { position:sticky; bottom:0; margin-top:12px; background:#fff; border:1px solid var(--line); border-radius:8px; padding:10px; box-shadow:0 -2px 10px rgba(0,0,0,.04); }
+  #note { width:100%; min-height:44px; resize:vertical; }
+  #render { margin-top:12px; }
+  #render img { max-width:100%; border:1px solid var(--line); border-radius:4px; background:#fff; margin:6px 0; display:block; }
+  #render pre { max-height:160px; overflow:auto; background:#0f1720; color:#cfd8e3; padding:8px; border-radius:6px; font-size:11px; }
+  .hidden { display:none !important; }
+  .toast { position:fixed; right:18px; bottom:18px; background:var(--ink); color:#fff; padding:9px 14px; border-radius:8px; opacity:0; transition:opacity .25s; pointer-events:none; }
+  .toast.show { opacity:.95; }
+  .spinner { display:inline-block; width:14px; height:14px; border:2px solid #cfd8e3; border-top-color:var(--blue); border-radius:50%; animation:spin 0.8s linear infinite; vertical-align:-2px; }
+  @keyframes spin { to { transform:rotate(360deg); } }
+  .muted { color:var(--mute); }
+  kbd { font: 11px monospace; background:var(--soft); border:1px solid var(--line); border-radius:3px; padding:0 4px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <aside id="side">
+    <h1>Figure picker</h1>
+    <div class="sub" id="pfile">…</div>
+    <div id="slots"></div>
+    <details id="hist"><summary>History of saved picks</summary><ol id="histlist"></ol></details>
+  </aside>
+  <main id="main">
+    <div class="head"><h2 id="stitle">…</h2><div class="hint" id="shint"></div><div id="sfigs"></div></div>
+
+    <!-- radar slots -->
+    <div id="radarui">
+      <div class="bar">
+        <label>Recording</label><select id="rec"></select>
+        <label>Power</label><select id="mode"><option value="raw">raw</option><option value="moving">moving (mean removed)</option></select>
+        <span id="wincontrols" class="hidden"><label>window start (s)</label><input type="number" id="wstart" step="0.5" min="0">
+          <label>length (s)</label><input type="number" id="wdur" step="1" min="4" max="60"></span>
+      </div>
+      <div class="bar">
+        <button id="play" title="space">▶ Play</button>
+        <select id="speed"><option value="0.25">0.25×</option><option value="0.5">0.5×</option><option value="1" selected>1×</option><option value="2">2×</option><option value="4">4×</option></select>
+        <button data-step="-1s" title="shift+←">−1 s</button><button data-step="-1" title="←">−1 frame</button>
+        <button data-step="1" title="→">+1 frame</button><button data-step="1s" title="shift+→">+1 s</button>
+        <span class="readout" id="readout">t = – s</span>
+        <span class="muted">Click / drag the timeline. <kbd>space</kbd> play · <kbd>←</kbd><kbd>→</kbd> frame · <kbd>shift</kbd> 1 s · <kbd>[</kbd><kbd>]</kbd> move window</span>
+      </div>
+      <div class="card">
+        <canvas id="tl"></canvas>
+        <canvas id="strip"></canvas>
+        <div class="legend">
+          <label><input type="checkbox" id="showret" checked> returns ≥ 12 dB:</label>
+          <span><span class="sw" style="background:var(--blue)"></span>obstacle</span>
+          <span><span class="sw" style="background:var(--grey)"></span>floor (steep)</span>
+          <span><span class="sw" style="background:var(--light)"></span>floor (grazing)</span>
+          <span><span class="sw" style="background:var(--red)"></span>nothing (false positive)</span>
+          <label><input type="checkbox" id="showobs" checked> <span class="sw" style="background:var(--orange)"></span>nearest obstacle (map, ±45°)</label>
+          <label><input type="checkbox" id="showfloor" checked> <span class="sw" style="background:#5d6b78"></span>nearest floor</label>
+          <span>strip: walking speed (0–1.2 m/s), <span style="color:var(--orange)">|</span> tag seen</span>
+        </div>
+      </div>
+      <div class="zoomrow hidden" id="zoomrow">
+        <div class="card"><h3>Window: power + nearest obstacle / floor (panel a)</h3><canvas id="z1"></canvas></div>
+        <div class="card"><h3>Window: labelled returns (panel b)</h3><canvas id="z2"></canvas></div>
+      </div>
+      <div class="row">
+        <div class="card"><h3>Camera at this instant</h3><img id="cam" alt=""></div>
+        <div class="card"><h3>This frame: power profile, map surfaces in the beam, returns</h3><canvas id="prof"></canvas>
+          <div class="legend">
+            <span><span class="sq" style="background:rgba(10,108,191,.3)"></span>obstacle ranges</span>
+            <span><span class="sq" style="background:rgba(138,150,163,.55)"></span>floor (steep)</span>
+            <span><span class="sq" style="background:rgba(201,209,217,.7)"></span>floor (grazing)</span>
+            <label><input type="checkbox" id="showother"> with the map of another instant (labelling figure)</label>
+          </div>
+        </div>
+        <div class="card"><h3>Beam ±45°: first surface</h3><img id="dir" alt="">
+          <div class="legend"><span><span class="sq" style="background:#2c6fb4"></span>obstacle</span><span><span class="sq" style="background:#9a9a9a"></span>floor</span><span>darker = nearer</span></div>
+          <div class="muted" id="dirnote" style="font-size:11px">shown when paused</div></div>
+      </div>
+      <div class="stats">
+        <div class="card"><h3>This frame</h3><table class="kv" id="fstats"></table></div>
+        <div class="card" id="wstatscard"><h3>Window</h3><table class="kv" id="wstats"></table></div>
+      </div>
+    </div>
+
+    <!-- video slot -->
+    <div id="videoui" class="hidden">
+      <div class="bar">
+        <label>Take</label><select id="vtake"></select>
+        <button id="vplay">▶ Play</button>
+        <input type="range" id="vslider" min="0" max="100" step="0.04" style="width:520px">
+        <span class="readout" id="vread">–</span>
+        <button data-vstep="-1">−1 s</button><button data-vstep="1">+1 s</button>
+      </div>
+      <div class="card" style="max-width:760px"><img id="vcam" style="width:100%;display:block;border-radius:4px" alt=""></div>
+      <div class="muted" style="margin-top:6px">Saved video times per take: <span id="vsaved"></span></div>
+    </div>
+
+    <div id="pickbar">
+      <div class="bar" style="margin-top:0">
+        <b>Candidate:</b> <span id="cand" class="readout">–</span>
+        <b>Saved:</b> <span id="saved" class="readout">–</span>
+        <button id="gosaved">Go to saved</button>
+      </div>
+      <textarea id="note" placeholder="Note for this choice (why this moment, what to look at, what to fix in the figure)…"></textarea>
+      <div class="bar">
+        <button class="primary" id="save">Save pick</button>
+        <button class="warn" id="renderbtn">Render figure with this candidate</button>
+        <span id="rstatus" class="muted"></span>
+      </div>
+    </div>
+    <div id="render"></div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const COL = { 0:"#d5d9de", 1:"#b0453a", 2:"#c9d1d9", 3:"#8a96a3", 4:"#0a6cbf" };
+const LABEL = { unmapped:0, nothing:1, floor_grazing:2, floor_steep:3, obstacle:4 };
+const LNAME = { obstacle:"obstacle", floor_steep:"floor (steep)", floor_grazing:"floor (grazing)", nothing:"nothing", unmapped:"unmapped" };
+const $ = id => document.getElementById(id);
+const S = { info:null, picks:null, slot:null, rec:null, meta:null, img:null, mode:"raw", f:0, win:{start:0, dur:20},
+            playing:false, speed:1, vt:0, vtake:null, frameReq:0, frameData:null, dirTimer:null, lastTick:0 };
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) } : {});
+  const j = await r.json();
+  if (!r.ok || j.error) throw new Error(j.error || r.statusText);
+  return j;
+}
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.classList.add("show"); setTimeout(() => t.classList.remove("show"), 2200); }
+const fmt = (v, d=2) => v == null || !isFinite(v) ? "–" : Number(v).toFixed(d);
+const pct = v => v == null || !isFinite(v) ? "–" : Math.round(v * 100) + " %";
+const slotDef = () => S.info.slots[S.slot];
+
+// ---------------------------------------------------------------- sidebar
+function pickSummary(slot, p) {
+  if (!p) return "";
+  const d = S.info.slots[slot];
+  if (d.kind === "video") return Object.entries(p).filter(([k]) => d.takes.includes(k)).map(([k, v]) => `${k.split("_")[0]} ${fmt(v,1)} s`).join(" · ");
+  const r = (p.rec || "").split("/").pop();
+  if (d.kind === "frame") return [r, p.t != null ? `t ${fmt(p.t,2)} s` : null, p.f != null ? `f ${p.f}` : null].filter(Boolean).join(" · ");
+  return `${r} · ${p.start == null ? "auto (most tag sightings)" : fmt(p.start,1) + "–" + fmt(p.start + (p.dur||d.dur),1) + " s"}`;
+}
+function renderSide() {
+  $("pfile").textContent = "Picks: " + S.info.picks_file;
+  const box = $("slots"); box.innerHTML = "";
+  for (const [k, d] of Object.entries(S.info.slots)) {
+    const saved = S.picks.picks[k];
+    const eff = S.picks.effective[k];
+    const el = document.createElement("div");
+    el.className = "slot" + (k === S.slot ? " sel" : "");
+    el.innerHTML = `<div class="t"><span>${d.title}</span><span class="badge ${saved ? "" : "def"}">${saved ? "picked" : "default"}</span></div>
+      <div class="figs">${d.figures.map(f => `<span class="chip">${f}</span>`).join("")}</div>
+      <div class="p">${pickSummary(k, eff)}</div>${saved && saved.note ? `<div class="n">“${saved.note.slice(0, 120)}”</div>` : ""}`;
+    el.onclick = () => selectSlot(k);
+    box.appendChild(el);
+  }
+  const hl = $("histlist"); hl.innerHTML = "";
+  for (const h of [...S.picks.history].reverse().slice(0, 60))
+    hl.insertAdjacentHTML("beforeend", `<li><b>${h.slot}</b> ${h.saved || ""}<br>${pickSummary(h.slot, h)}${h.note ? "<br><i>“" + h.note + "”</i>" : ""}</li>`);
+}
+
+// ---------------------------------------------------------------- slot / recording
+async function selectSlot(k) {
+  stop();
+  S.slot = k;
+  const d = slotDef();
+  $("stitle").textContent = d.title;
+  $("shint").textContent = d.hint;
+  $("sfigs").innerHTML = "Decides: " + d.figures.map(f => `<span class="chip">${f}</span>`).join("");
+  const saved = S.picks.picks[k];
+  $("note").value = saved && saved.note ? saved.note : "";
+  $("render").innerHTML = "";
+  renderSide();
+  if (d.kind === "video") { $("radarui").classList.add("hidden"); $("videoui").classList.remove("hidden"); return setupVideo(); }
+  $("radarui").classList.remove("hidden"); $("videoui").classList.add("hidden");
+  const recs = S.info.recs.filter(r => d.takes.includes(r.take) && (!d.only2d || r.is2d));
+  $("rec").innerHTML = recs.map(r => `<option value="${r.key}">${r.key}</option>`).join("");
+  const eff = S.picks.effective[k];
+  S.mode = d.mode || "raw"; $("mode").value = S.mode;
+  $("wincontrols").classList.toggle("hidden", d.kind !== "window");
+  $("zoomrow").classList.toggle("hidden", d.kind !== "window");
+  $("wstatscard").classList.toggle("hidden", d.kind !== "window");
+  $("showother").checked = k === "rotulagem";
+  await loadRec(eff.rec && recs.some(r => r.key === eff.rec) ? eff.rec : recs[0].key);
+  goSaved();
+}
+async function loadRec(key) {
+  S.rec = key; $("rec").value = key;
+  S.meta = await api("/api/meta?rec=" + encodeURIComponent(key));
+  await loadImg();
+  S.f = Math.min(S.f, S.meta.n - 1);
+  if (slotDef().kind === "window") { S.win.dur = S.win.dur || slotDef().dur; clampWin(); }
+  drawAll(); requestFrame();
+}
+function loadImg() {
+  return new Promise(res => { const im = new Image(); im.onload = () => { S.img = im; res(); };
+    im.src = `/api/rt.png?rec=${encodeURIComponent(S.rec)}&mode=${S.mode}`; });
+}
+function goSaved() {
+  const d = slotDef(), p = S.picks.effective[S.slot];
+  if (d.kind === "video") { const t = p[S.vtake]; if (t != null) setVt(t); return; }
+  if (p.rec && p.rec !== S.rec && [...$("rec").options].some(o => o.value === p.rec)) return loadRec(p.rec).then(goSaved);
+  if (d.kind === "frame") {
+    if (p.f != null) S.f = Math.min(p.f, S.meta.n - 1); else if (p.t != null) S.f = idxAt(p.t);
+  } else {
+    S.win.dur = p.dur || d.dur;
+    S.win.start = p.start == null ? autoStart() : p.start;
+    clampWin(); S.f = idxAt(S.win.start + S.win.dur / 2);
+  }
+  syncInputs(); drawAll(); requestFrame();
+}
+function autoStart() {      // the 'parado' default: the window with the most person-tag sightings
+  const ts = S.meta.tags_person || S.meta.tags || [];
+  let best = 0, bestN = -1;
+  for (let a = 0; a < S.meta.duration - S.win.dur; a += 0.25) {
+    const n = ts.filter(t => t >= a && t < a + S.win.dur).length;
+    if (n > bestN) { bestN = n; best = a; }
+  }
+  return best;
+}
+function idxAt(t) { const T = S.meta.t; let lo = 0, hi = T.length - 1;
+  while (lo < hi) { const m = (lo + hi) >> 1; if (T[m] < t) lo = m + 1; else hi = m; }
+  return (lo > 0 && Math.abs(T[lo - 1] - t) < Math.abs(T[lo] - t)) ? lo - 1 : lo; }
+function clampWin() { S.win.start = Math.max(0, Math.min(S.win.start, S.meta.duration - S.win.dur)); }
+function syncInputs() { $("wstart").value = fmt(S.win.start, 1); $("wdur").value = S.win.dur; }
+
+// ---------------------------------------------------------------- drawing
+function fitCanvas(c) { const r = c.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+  c.width = Math.round(r.width * dpr); c.height = Math.round(r.height * dpr); const g = c.getContext("2d"); g.setTransform(dpr,0,0,dpr,0,0); return [g, r.width, r.height]; }
+function drawTimeline() {
+  const m = S.meta; if (!m || !S.img) return;
+  const [g, W, H] = fitCanvas($("tl")); const L = 34, B = 18, w = W - L - 6, h = H - B - 4;
+  const X = t => L + t / m.duration * w, Y = r => 4 + (m.rmax - r) / (m.rmax - m.rmin) * h;
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  g.imageSmoothingEnabled = false; g.drawImage(S.img, L, 4, w, h);
+  overlays(g, X, Y, 0, m.n - 1, 1.6);
+  g.strokeStyle = "#22303c"; g.lineWidth = 1; g.strokeRect(L, 4, w, h);
+  g.fillStyle = "#6b7b88"; g.font = "11px Arial";
+  for (let r = 1; r <= 4; r++) { g.fillText(r + " m", 2, Y(r) + 4); }
+  const step = m.duration > 120 ? 20 : m.duration > 40 ? 10 : 5;
+  for (let t = 0; t <= m.duration; t += step) g.fillText(t + " s", X(t) - 8, H - 3);
+  const d = slotDef();
+  if (d.kind === "window") {
+    g.fillStyle = "rgba(10,108,191,0.14)"; g.fillRect(X(S.win.start), 4, X(S.win.start + S.win.dur) - X(S.win.start), h);
+    g.strokeStyle = "#0a6cbf"; g.lineWidth = 2; g.strokeRect(X(S.win.start), 4, X(S.win.start + S.win.dur) - X(S.win.start), h);
+  }
+  if (S.slot === "visao") {            // the saved 'quadro' instant
+    const q = S.picks.effective.quadro;
+    if (q && q.rec === S.rec && q.t != null) { g.setLineDash([5,4]); g.strokeStyle = "#0a6cbf"; g.lineWidth = 1.5;
+      g.beginPath(); g.moveTo(X(q.t), 4); g.lineTo(X(q.t), 4 + h); g.stroke(); g.setLineDash([]); }
+  }
+  g.strokeStyle = "#111"; g.lineWidth = 1.5; const x = X(m.t[S.f]); g.beginPath(); g.moveTo(x, 2); g.lineTo(x, 6 + h); g.stroke();
+  drawStrip(L, w);
+}
+function overlays(g, X, Y, f0, f1, r) {
+  const m = S.meta;
+  if ($("showfloor").checked && m.near_floor) { g.fillStyle = "#5d6b78"; for (let f = f0; f <= f1; f++) { const v = m.near_floor[f]; if (v != null && v <= m.rmax) g.fillRect(X(m.t[f]) - 0.6, Y(v) - 0.6, 1.2, 1.2); } }
+  if ($("showobs").checked && m.near_obs) { g.fillStyle = "#c2571a"; for (let f = f0; f <= f1; f++) { const v = m.near_obs[f]; if (v != null && v <= m.rmax) g.fillRect(X(m.t[f]) - 0.8, Y(v) - 0.8, 1.6, 1.6); } }
+  if ($("showret").checked && m.returns) {
+    for (const [f, rr, l] of m.returns) { if (f < f0 || f > f1 || rr > m.rmax) continue;
+      g.fillStyle = COL[l]; g.beginPath(); g.arc(X(m.t[f]), Y(rr), r, 0, 6.3); g.fill(); }
+  }
+}
+function drawStrip(L, w) {
+  const m = S.meta; const [g, W, H] = fitCanvas($("strip"));
+  g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  const X = t => L + t / m.duration * w, Y = v => H - 4 - Math.max(0, Math.min(1.2, v)) / 1.2 * (H - 8);
+  g.strokeStyle = "#eef1f5"; g.strokeRect(L, 2, w, H - 4);
+  if (m.speed) { g.strokeStyle = "#22303c"; g.lineWidth = 1.2; g.beginPath();
+    m.speed.forEach((v, f) => { if (v == null) return; const x = X(m.t[f]), y = Y(v); f ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+    g.fillStyle = "#6b7b88"; g.font = "10px Arial"; g.fillText("1 m/s", 2, Y(1) + 3); }
+  if (m.tags) { g.strokeStyle = "rgba(194,87,26,.6)"; for (const t of (S.slot === "parado" ? (m.tags_person || []) : m.tags)) { g.beginPath(); g.moveTo(X(t), H - 10); g.lineTo(X(t), H - 2); g.stroke(); } }
+  if (slotDef().kind === "window") { g.fillStyle = "rgba(10,108,191,0.12)"; g.fillRect(X(S.win.start), 2, X(S.win.start + S.win.dur) - X(S.win.start), H - 4); }
+  g.strokeStyle = "#111"; const x = X(m.t[S.f]); g.beginPath(); g.moveTo(x, 0); g.lineTo(x, H); g.stroke();
+}
+function drawZoom() {
+  if (slotDef().kind !== "window" || !S.img) return;
+  const m = S.meta, a = S.win.start, b = S.win.start + S.win.dur;
+  const f0 = idxAt(a), f1 = idxAt(b);
+  for (const [id, withImg] of [["z1", true], ["z2", false]]) {
+    const [g, W, H] = fitCanvas($(id)); const L = 30, w = W - L - 4, h = H - 18;
+    const X = t => L + (t - a) / (b - a) * w, Y = r => 2 + (m.rmax - r) / (m.rmax - m.rmin) * h;
+    g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+    if (withImg) { g.imageSmoothingEnabled = false;
+      const sx = a / m.duration * S.img.width, sw = (b - a) / m.duration * S.img.width;
+      g.drawImage(S.img, sx, 0, sw, S.img.height, L, 2, w, h);
+      const sr = $("showret").checked; $("showret").checked = false; overlays(g, X, Y, f0, f1, 1); $("showret").checked = sr;
+    } else {
+      const so = $("showobs").checked, sf = $("showfloor").checked; $("showfloor").checked = false;
+      overlays(g, X, Y, f0, f1, 1.8); $("showfloor").checked = sf; $("showobs").checked = so;
+    }
+    g.strokeStyle = "#22303c"; g.strokeRect(L, 2, w, h);
+    g.fillStyle = "#6b7b88"; g.font = "10px Arial";
+    for (let r = 1; r <= 4; r++) g.fillText(r, 18, Y(r) + 3);
+    for (let t = Math.ceil(a / 2) * 2; t <= b; t += 2) g.fillText(fmt(t - a, 0), X(t) - 3, H - 4);
+    g.strokeStyle = "#111"; const x = X(m.t[S.f]); if (x >= L && x <= L + w) { g.beginPath(); g.moveTo(x, 2); g.lineTo(x, 2 + h); g.stroke(); }
+  }
+}
+function drawProfile() {
+  const d = S.frameData; const [g, W, H] = fitCanvas($("prof")); g.fillStyle = "#fff"; g.fillRect(0, 0, W, H);
+  if (!d) return;
+  const L = 34, B = 20, w = W - L - 8, h = H - B - 6, r0 = 0, r1 = 4.2, ylo = -10, yhi = 30;
+  const X = r => L + (r - r0) / (r1 - r0) * w, Y = v => 4 + (yhi - Math.max(ylo, Math.min(yhi, v))) / (yhi - ylo) * h;
+  const inst = $("showother").checked && d.other ? d.other : d.now;
+  g.save(); g.beginPath(); g.rect(L, 4, w, h); g.clip();
+  if (inst) for (const [k, c] of [["fg", "rgba(201,209,217,.7)"], ["fs", "rgba(138,150,163,.55)"], ["obs", "rgba(10,108,191,.25)"]])
+    for (const [a, b] of inst[k]) { const xa = X(Math.max(a, r0)), xb = X(Math.min(b, r1)); if (xb > xa) { g.fillStyle = c; g.fillRect(xa, 4, xb - xa, h); } }
+  g.strokeStyle = "#cfd6dd"; g.setLineDash([3, 3]); g.beginPath(); g.moveTo(L, Y(12)); g.lineTo(L + w, Y(12)); g.stroke(); g.setLineDash([]);
+  if (inst && inst.near_obs != null) { g.strokeStyle = "#c2571a"; g.setLineDash([5, 3]); g.beginPath(); g.moveTo(X(inst.near_obs), 4); g.lineTo(X(inst.near_obs), 4 + h); g.stroke(); g.setLineDash([]); }
+  if (inst && inst.near_floor != null) { g.strokeStyle = "#5d6b78"; g.setLineDash([2, 2]); g.beginPath(); g.moveTo(X(inst.near_floor), 4); g.lineTo(X(inst.near_floor), 4 + h); g.stroke(); g.setLineDash([]); }
+  g.strokeStyle = "#22303c"; g.lineWidth = 1.2; g.beginPath(); d.profile.forEach(([r, v], i) => { i ? g.lineTo(X(r), Y(v)) : g.moveTo(X(r), Y(v)); }); g.stroke();
+  for (const ret of d.returns) { const lab = $("showother").checked ? ret.other : ret.now;
+    g.fillStyle = COL[LABEL[lab] ?? 0]; g.strokeStyle = "#fff"; g.lineWidth = 1.5;
+    g.beginPath(); g.arc(X(ret.r), Y(Math.min(ret.snr, 29)), 5, 0, 6.3); g.fill(); g.stroke(); }
+  g.restore();
+  g.strokeStyle = "#22303c"; g.lineWidth = 1; g.strokeRect(L, 4, w, h);
+  g.fillStyle = "#6b7b88"; g.font = "11px Arial";
+  for (let r = 0; r <= 4; r++) g.fillText(r + " m", X(r) - 8, H - 4);
+  for (let v = -10; v <= 30; v += 10) g.fillText(v, 6, Y(v) + 4);
+  g.fillText($("showother").checked ? `labels with the map of another instant (frame ${d.f_other})` : "dB over the frame's median", L + 6, 16);
+}
+function drawAll() { drawTimeline(); drawZoom(); drawProfile(); updateTexts(); }
+
+// one request in flight per <img>; the latest wanted URL is loaded when it finishes
+function queueImg(im, url) {
+  im._want = url;
+  if (im._busy) return;
+  im._busy = true;
+  const done = () => { im._busy = false; if (im._want !== im._got) queueImg(im, im._want); };
+  im.onload = im.onerror = done; im._got = url; im.src = url;
+}
+// ---------------------------------------------------------------- per-frame data
+async function requestFrame() {
+  if (!S.meta) return;
+  const id = ++S.frameReq, f = S.f;
+  const t = S.meta.t[f];
+  const vt = S.meta.video_t0 + t * S.meta.video_rate;
+  queueImg($("cam"), `/api/camera.jpg?take=${S.meta.take}&vt=${vt.toFixed(3)}&w=480`);
+  try { const d = await api(`/api/frame?rec=${encodeURIComponent(S.rec)}&f=${f}&mode=${S.mode}`);
+    if (id !== S.frameReq && S.playing) return;
+    S.frameData = d; drawProfile(); updateTexts(); } catch (e) { console.warn(e); }
+  clearTimeout(S.dirTimer);
+  if (!S.playing) {
+    $("dirnote").textContent = "computing…";
+    S.dirTimer = setTimeout(() => { const im = $("dir");
+      im.onload = () => { im.style.visibility = "visible"; $("dirnote").textContent = `frame ${f}`; };
+      im.onerror = () => { im.style.visibility = "hidden"; $("dirnote").textContent = "not available (only for the walks)"; };
+      im.src = `/api/dirmap.png?rec=${encodeURIComponent(S.rec)}&f=${f}`; }, 280);
+  } else $("dirnote").textContent = "shown when paused";
+}
+function frameStats() {
+  const d = S.frameData; if (!d) return [];
+  const cnt = k => d.returns.filter(r => r.now === k).length, cntO = k => d.returns.filter(r => r.other === k).length;
+  const n = d.now || {};
+  const found = n.near_obs != null && d.returns.some(r => Math.abs(r.r - n.near_obs) <= S.info.tol_m + 1e-9);
+  const sp = S.meta.speed ? S.meta.speed[S.f] : null;
+  const rows = [["frame / time", `${d.f} / ${fmt(d.t, 2)} s`], ["returns ≥ 12 dB", d.returns.length],
+    ["obstacle · floor · nothing", `${cnt("obstacle")} · ${cnt("floor_steep") + cnt("floor_grazing")} · ${cnt("nothing")}`],
+    ["nearest obstacle (map)", n.near_obs == null ? "–" : fmt(n.near_obs) + " m"],
+    ["nearest obstacle has a return", n.near_obs == null ? "–" : `<span class="${found ? "good" : "bad"}">${found ? "yes" : "no"}</span>`],
+    ["nearest floor (map)", n.near_floor == null ? "–" : fmt(n.near_floor) + " m"],
+    ["beam mapped", pct(n.cover)], ["walking speed", sp == null ? "–" : fmt(sp) + " m/s"]];
+  if (S.slot === "rotulagem" || $("showother").checked)
+    rows.push(["obstacle with the other instant's map", `${cntO("obstacle")} (now ${cnt("obstacle")})`]);
+  return rows;
+}
+function windowStats() {
+  const m = S.meta, a = S.win.start, b = a + S.win.dur, f0 = idxAt(a), f1 = idxAt(b);
+  const nf = f1 - f0 + 1;
+  const R = m.returns.filter(([f]) => f >= f0 && f <= f1);
+  const c = l => R.filter(x => x[2] === l).length;
+  let nh = 0, nn = 0;
+  if (m.near_obs) { const byF = {}; for (const [f, r] of R) (byF[f] = byF[f] || []).push(r);
+    for (let f = f0; f <= f1; f++) { const v = m.near_obs[f]; if (v == null || v > 3) continue; nn++;
+      if ((byF[f] || []).some(r => Math.abs(r - v) <= S.info.tol_m + 1e-9)) nh++; } }
+  const sp = m.speed ? m.speed.slice(f0, f1 + 1).filter(v => v != null) : [];
+  const tags = (S.slot === "parado" ? m.tags_person : m.tags) || [];
+  const rows = [["frames", nf], ["returns / frame", fmt(R.length / Math.max(nf, 1), 2)],
+    ["obstacle · floor · nothing", `${pct(c(4) / R.length)} · ${pct((c(3) + c(2)) / R.length)} · ${pct(c(1) / R.length)}`],
+    ["nearest obstacle found", nn ? `${pct(nh / nn)} of ${nn} frames` : "–"],
+    ["walking (> 0.4 m/s)", sp.length ? pct(sp.filter(v => v > 0.4).length / sp.length) : "–"],
+    ["mean speed", sp.length ? fmt(sp.reduce((x, y) => x + y, 0) / sp.length) + " m/s" : "–"],
+    [S.slot === "parado" ? "person-tag sightings" : "tag sightings", tags.filter(t => t >= a && t < b).length]];
+  if (S.slot === "visao") { const q = S.picks.effective.quadro;
+    rows.push(["contains the 'quadro' instant", q && q.rec === S.rec && q.t >= a && q.t <= b ? '<span class="good">yes</span>' : '<span class="bad">no</span>']); }
+  return rows;
+}
+function fill(id, rows) { $(id).innerHTML = rows.map(([k, v]) => `<tr><td>${k}</td><td>${v}</td></tr>`).join(""); }
+function candidate() {
+  const d = slotDef();
+  if (d.kind === "video") return { [S.vtake]: +S.vt.toFixed(2) };
+  if (!S.meta) return null;
+  if (d.kind === "frame") return { rec: S.rec, t: +S.meta.t[S.f].toFixed(3), f: S.f };
+  return { rec: S.rec, start: +S.win.start.toFixed(2), dur: +S.win.dur };
+}
+function updateTexts() {
+  const d = slotDef();
+  if (d.kind !== "video" && S.meta) {
+    $("readout").textContent = `t = ${fmt(S.meta.t[S.f], 2)} s · frame ${S.f}/${S.meta.n - 1} · video ${fmt(S.meta.video_t0 + S.meta.t[S.f] * S.meta.video_rate, 2)} s`;
+    fill("fstats", frameStats()); if (d.kind === "window") fill("wstats", windowStats());
+  }
+  $("cand").textContent = pickSummary(S.slot, candidate());
+  $("saved").textContent = S.picks.picks[S.slot] ? pickSummary(S.slot, S.picks.picks[S.slot]) + " (" + S.picks.picks[S.slot].saved + ")" : "none (default: " + pickSummary(S.slot, S.picks.effective[S.slot]) + ")";
+}
+
+// ---------------------------------------------------------------- playback
+function setF(f, fetch = true) { S.f = Math.max(0, Math.min(S.meta.n - 1, f)); drawTimeline(); drawZoom(); updateTexts(); if (fetch) requestFrame(); }
+function stop() { S.playing = false; $("play").textContent = "▶ Play"; $("vplay").textContent = "▶ Play"; }
+function tick(ts) {
+  if (!S.playing) return;
+  const dt = S.lastTick ? (ts - S.lastTick) / 1000 : 0; S.lastTick = ts;
+  if (slotDef().kind === "video") { setVt(S.vt + dt * S.speed); }
+  else {
+    let t = S.meta.t[S.f] + dt * S.speed;
+    if (slotDef().kind === "window" && (t > S.win.start + S.win.dur || t < S.win.start)) t = S.win.start;
+    if (t >= S.meta.duration) { stop(); return; }
+    const f = idxAt(t); if (f !== S.f) setF(f);
+  }
+  requestAnimationFrame(tick);
+}
+function togglePlay() { S.playing = !S.playing; $("play").textContent = $("vplay").textContent = S.playing ? "❚❚ Pause" : "▶ Play";
+  if (S.playing) { S.lastTick = 0; requestAnimationFrame(tick); } else requestFrame(); }
+function step(s) { if (!S.meta) return; if (String(s).endsWith("s")) setF(idxAt(S.meta.t[S.f] + parseFloat(s))); else setF(S.f + parseInt(s)); }
+
+// ---------------------------------------------------------------- timeline mouse
+function tlTime(ev) { const r = $("tl").getBoundingClientRect(); const L = 34, w = r.width - L - 6;
+  return Math.max(0, Math.min(S.meta.duration, (ev.clientX - r.left - L) / w * S.meta.duration)); }
+let dragging = false, dragOff = 0;
+$("tl").addEventListener("mousedown", ev => { if (!S.meta) return; dragging = true; stop(); const t = tlTime(ev);
+  if (slotDef().kind === "window") { dragOff = (t >= S.win.start && t <= S.win.start + S.win.dur) ? t - S.win.start : S.win.dur / 2;
+    S.win.start = t - dragOff; clampWin(); syncInputs(); }
+  setF(idxAt(t), false); });
+window.addEventListener("mousemove", ev => { if (!dragging) return; const t = tlTime(ev);
+  if (slotDef().kind === "window") { S.win.start = t - dragOff; clampWin(); syncInputs(); }
+  setF(idxAt(t), false); });
+window.addEventListener("mouseup", () => { if (dragging) { dragging = false; requestFrame(); } });
+
+// ---------------------------------------------------------------- video slot (dados)
+function setupVideo() {
+  const d = slotDef();
+  $("vtake").innerHTML = d.takes.map(t => `<option value="${t}">${t}</option>`).join("");
+  S.vtake = S.vtake && d.takes.includes(S.vtake) ? S.vtake : d.takes[0]; $("vtake").value = S.vtake;
+  $("vslider").max = S.info.videos[S.vtake].duration.toFixed(2);
+  const eff = S.picks.effective.dados; setVt(eff[S.vtake] ?? 0);
+  $("vsaved").textContent = d.takes.map(t => `${t} ${fmt(eff[t], 1)} s`).join(" · ");
+  updateTexts();
+}
+function setVt(v) { const dur = S.info.videos[S.vtake].duration; S.vt = Math.max(0, Math.min(dur - 0.05, v));
+  if (S.vt >= dur - 0.05) stop();
+  $("vslider").value = S.vt; $("vread").textContent = `${fmt(S.vt, 2)} / ${fmt(dur, 1)} s`;
+  queueImg($("vcam"), `/api/camera.jpg?take=${S.vtake}&vt=${S.vt.toFixed(3)}&w=720`);
+  updateTexts(); }
+
+// ---------------------------------------------------------------- save / render
+async function savePick() {
+  const p = candidate(); if (!p) return;
+  const r = await api("/api/pick", { slot: S.slot, pick: { ...p, note: $("note").value.trim() } });
+  S.picks = await api("/api/picks"); renderSide(); updateTexts(); if (slotDef().kind === "video") setupVideo();
+  toast("Saved to " + r.file.split(/[\\/]/).pop());
+}
+async function renderFig() {
+  const p = candidate(); if (!p) return;
+  stop(); $("renderbtn").disabled = true;
+  $("rstatus").innerHTML = '<span class="spinner"></span> rendering (the exporter + Typst; 5–40 s)…';
+  try { const r = await api("/api/render", { slot: S.slot, pick: p });
+    $("rstatus").textContent = r.ok ? `rendered in ${r.seconds} s` : "render failed (see log)";
+    $("render").innerHTML = `<div class="card"><h3>Rendered figure${r.images.length > 1 ? "s" : ""} — candidate ${pickSummary(S.slot, p)}</h3>` +
+      r.images.map(u => `<div class="muted">${u.split("/").pop().split("?")[0]}</div><a href="${u}" target="_blank"><img src="${u}"></a>`).join("") +
+      `<details><summary class="muted">log</summary><pre>${r.log.replace(/</g, "&lt;")}</pre></details></div>`;
+    $("render").scrollIntoView({ behavior: "smooth" });
+  } catch (e) { $("rstatus").textContent = "error: " + e.message; }
+  $("renderbtn").disabled = false;
+}
+
+// ---------------------------------------------------------------- wiring
+$("rec").onchange = e => { stop(); loadRec(e.target.value); };
+$("mode").onchange = async e => { S.mode = e.target.value; await loadImg(); drawAll(); requestFrame(); };
+$("wstart").onchange = e => { S.win.start = parseFloat(e.target.value) || 0; clampWin(); syncInputs(); setF(idxAt(S.win.start + S.win.dur / 2)); };
+$("wdur").onchange = e => { S.win.dur = Math.max(4, Math.min(60, parseFloat(e.target.value) || slotDef().dur)); clampWin(); syncInputs(); drawAll(); };
+$("play").onclick = togglePlay; $("vplay").onclick = togglePlay;
+$("speed").onchange = e => S.speed = parseFloat(e.target.value);
+document.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { stop(); step(b.dataset.step); });
+document.querySelectorAll("[data-vstep]").forEach(b => b.onclick = () => { stop(); setVt(S.vt + parseFloat(b.dataset.vstep)); });
+$("vtake").onchange = e => { stop(); S.vtake = e.target.value; setupVideo(); };
+$("vslider").oninput = e => { stop(); setVt(parseFloat(e.target.value)); };
+["showret", "showobs", "showfloor"].forEach(id => $(id).onchange = drawAll);
+$("showother").onchange = () => { drawProfile(); updateTexts(); };
+$("save").onclick = savePick; $("renderbtn").onclick = renderFig; $("gosaved").onclick = () => { stop(); goSaved(); };
+window.addEventListener("resize", drawAll);
+window.addEventListener("keydown", ev => {
+  if (["TEXTAREA", "INPUT", "SELECT"].includes(document.activeElement.tagName)) return;
+  if (ev.key === " ") { ev.preventDefault(); togglePlay(); }
+  else if (slotDef().kind === "video") { if (ev.key === "ArrowRight") setVt(S.vt + (ev.shiftKey ? 1 : 1 / 30)); if (ev.key === "ArrowLeft") setVt(S.vt - (ev.shiftKey ? 1 : 1 / 30)); }
+  else if (ev.key === "ArrowRight") { stop(); step(ev.shiftKey ? "1s" : 1); }
+  else if (ev.key === "ArrowLeft") { stop(); step(ev.shiftKey ? "-1s" : -1); }
+  else if ((ev.key === "]" || ev.key === "[") && slotDef().kind === "window") { S.win.start += ev.key === "]" ? 1 : -1; clampWin(); syncInputs(); drawAll(); }
+});
+(async () => {
+  S.info = await api("/api/info"); S.picks = await api("/api/picks");
+  renderSide(); await selectSlot(Object.keys(S.info.slots)[0]);
+})().catch(e => { document.body.insertAdjacentHTML("afterbegin", `<pre style="color:#b0453a;padding:10px">${e.message}</pre>`); });
+</script>
+</body>
+</html>

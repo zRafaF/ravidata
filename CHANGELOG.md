@@ -4,6 +4,19 @@ Results folders under `results/` are named after the analysis version that made 
 `runs.jsonl` (step, settings, commit, duration of every run). The dataset on Hugging Face has its own versions
 (git tags on the dataset repository, see its card).
 
+## Figure picker (2026-11-18): choosing the moments the thesis figures show
+
+No result changes. `make figure-picker` opens a local browser tool (`analysis/paper/picker.py` + `picker.html`): it
+plays any recording with its range-time map, the analysis-v6 labels of every return, the map's nearest obstacle /
+floor, the camera, the per-frame profile and the beam's first surfaces, and frame / window statistics. For each figure
+"slot" (`analysis/paper/slots.py`: one radar frame, the overview / indoor / outdoor 20 s windows, the labelling frame,
+the still-radar window, one video frame per take) it saves the chosen moment with a free-text note to
+`analysis/paper/picks.json` (with the history of every pick), and "Render figure" runs the figure's own exporter and
+Typst in a scratch folder (`analysis/paper/preview.py`), so the real figures are not touched. `make paper-figures`
+now reads the picks (`build.figs()` through `slots.args`); without a pick, each slot's default reproduces the earlier
+figures. `fig_estatico.run` and `f03_dados.run` take the moment as arguments; `paper/common.out()` honours
+`TCC_PAPER_OUT` (previews only).
+
 ## analysis-v6 (2026-11-18): what each radar return is
 
 New, nothing existing changed: `analysis/labels.py` and `analysis/v6.py` (`make analysis-v6-plan`, `make analysis-v6`,

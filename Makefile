@@ -2,7 +2,7 @@
 # `make` and `git` are the only other things a machine needs (`apt-get install -y make` on a fresh pod).
 # Code: https://github.com/zRafaF/ravidata   Data: https://huggingface.co/datasets/DoninhaD/ravidata
 .PHONY: analysis-tail help install test rec rec-sim align pack calib targets data data-all data-analysis dataset dataset-upload hf-status hf-patch hf-release \
-        maps fuse static-depth static-depth-refit viz analysis analysis-quick analysis-from-truth analysis-v5 analysis-v5-plan analysis-v5-summary analysis-v6 analysis-v6-plan analysis-v6-summary paper-figures plots an-tags an-extrinsic an-truth \
+        maps fuse static-depth static-depth-refit viz analysis analysis-quick analysis-from-truth analysis-v5 analysis-v5-plan analysis-v5-summary analysis-v6 analysis-v6-plan analysis-v6-summary paper-figures figure-picker plots an-tags an-extrinsic an-truth \
         an-sensor an-eval an-opt an-eval-tuned an-floor an-ablation story report play pod pod-test pod-status pod-watch pod-setup pod-data pod-frames pod-check pod-run pod-upload pod-stop pod-clean
 
 HF_REPO ?= DoninhaD/ravidata
@@ -82,7 +82,10 @@ help:
 	@echo "                        obstacle / floor / nothing (false positive), recall, frame alarms (~15 min);"
 	@echo "                        writes only new folders results/analysis-v6/<part>; report: results/analysis-v6/V6.md"
 	@echo "  make paper-figures    every thesis figure: data from results/FIG_RUN (default analysis-v4) -> the thesis"
-	@echo "                        repo (THESIS=../../UTFPR/tcc1), compiled to THESIS/figures/out (png + pdf)"
+	@echo "                        repo (THESIS=../../UTFPR/tcc1), compiled to THESIS/figures/tcc2 (png + pdf); the"
+	@echo "                        moments shown come from analysis/paper/picks.json (defaults if no pick)"
+	@echo "  make figure-picker    browser tool (127.0.0.1:8765): play the recordings with the labels, pick the frame /"
+	@echo "                        window / video frame of each figure, render the real figure, save to picks.json"
 	@echo "  make plots            figures from the existing tables only (seconds); QUICK=1 for the quick tables"
 	@echo "  make story            explanatory figures (how the truth is built, radar range-time maps with the truth)"
 	@echo "  make report           results/analysis-v4/REPORT.md: every number as Markdown tables"
@@ -276,6 +279,11 @@ paper-figures: export TCC_FIGURES = $(abspath $(THESIS))/figures/data
 paper-figures:
 	uv run --group analysis python -m analysis.paper.build
 	cd "$(THESIS)" && uv run --no-project --with typst python figures/build.py
+
+# Pick the moments the thesis figures show (analysis/paper/picker.py); then make paper-figures.
+figure-picker: export RAVIDATA_RUN = $(FIG_RUN)
+figure-picker:
+	uv run --group analysis --with typst python -m analysis.paper.picker --thesis "$(abspath $(THESIS))"
 
 dataset: install
 	$(UV) run python scripts/hf_dataset.py all

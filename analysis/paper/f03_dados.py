@@ -21,7 +21,10 @@ def _config(name: str) -> dict:
     return dict(name=name, dim=dim, fps=int(m.group(1)) if m else None)
 
 
-def run():
+def run(frame_at=None):
+    """frame_at: {take: video seconds} (the figure picker's slot 'dados'); default FRAME_AT_S."""
+    if frame_at:
+        FRAME_AT_S.update({k: float(v) for k, v in frame_at.items()})
     T = C.load_table("truth_frames")
     takes = []
     for take in C.available_takes():
