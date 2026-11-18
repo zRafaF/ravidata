@@ -2,7 +2,7 @@
 # `make` and `git` are the only other things a machine needs (`apt-get install -y make` on a fresh pod).
 # Code: https://github.com/zRafaF/ravidata   Data: https://huggingface.co/datasets/DoninhaD/ravidata
 .PHONY: analysis-tail help install test rec rec-sim align pack calib targets data data-all data-analysis dataset dataset-upload hf-status hf-patch hf-release \
-        maps fuse static-depth static-depth-refit viz analysis analysis-quick analysis-from-truth analysis-v5 analysis-v5-plan analysis-v5-summary paper-figures plots an-tags an-extrinsic an-truth \
+        maps fuse static-depth static-depth-refit viz analysis analysis-quick analysis-from-truth analysis-v5 analysis-v5-plan analysis-v5-summary analysis-v6 analysis-v6-plan analysis-v6-summary paper-figures plots an-tags an-extrinsic an-truth \
         an-sensor an-eval an-opt an-eval-tuned an-floor an-ablation story report play pod pod-test pod-status pod-watch pod-setup pod-data pod-frames pod-check pod-run pod-upload pod-stop pod-clean
 
 HF_REPO ?= DoninhaD/ravidata
@@ -78,6 +78,9 @@ help:
 	@echo "                        map models), truth cone 20/30/45 deg, grids moved by IMU / map tuned, re-scoring;"
 	@echo "                        reads results/analysis-v4, writes only new folders results/analysis-v5/<part> (~1 h);"
 	@echo "                        V5_PARTS=\"fov30 grid\" for some parts; report: results/analysis-v5/V5.md"
+	@echo "  make analysis-v6-plan / analysis-v6 / analysis-v6-summary   every radar return labelled with the map:"
+	@echo "                        obstacle / floor / nothing (false positive), recall, frame alarms (~15 min);"
+	@echo "                        writes only new folders results/analysis-v6/<part>; report: results/analysis-v6/V6.md"
 	@echo "  make paper-figures    every thesis figure: data from results/FIG_RUN (default analysis-v4) -> the thesis"
 	@echo "                        repo (THESIS=../../UTFPR/tcc1), compiled to THESIS/figures/out (png + pdf)"
 	@echo "  make plots            figures from the existing tables only (seconds); QUICK=1 for the quick tables"
@@ -253,6 +256,16 @@ analysis-v5:
 	uv run --group analysis python -m analysis.v5 run $(V5_PARTS) --trials $(TRIALS) --workers $(WORKERS)
 analysis-v5-summary:
 	uv run --group analysis python -m analysis.v5 summary
+
+# analysis-v6: what each radar return is (analysis/v6.py, analysis/labels.py). Reads results/analysis-v4 only; writes
+# only new folders results/analysis-v6/<part> and refuses to reuse a folder it did not finish (never overwrites).
+V6_PARTS ?=
+analysis-v6-plan:
+	uv run --group analysis python -m analysis.v6 plan $(V6_PARTS)
+analysis-v6:
+	uv run --group analysis python -m analysis.v6 run $(V6_PARTS)
+analysis-v6-summary:
+	uv run --group analysis python -m analysis.v6 summary
 
 # The thesis figures: data from results/$(FIG_RUN) (analysis/paper/build.py), copied into the thesis repository, then
 # compiled there by its figures/build.py (Typst) into $(THESIS)/figures/out/*.png / *.pdf.

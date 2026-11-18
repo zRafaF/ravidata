@@ -4,6 +4,25 @@ Results folders under `results/` are named after the analysis version that made 
 `runs.jsonl` (step, settings, commit, duration of every run). The dataset on Hugging Face has its own versions
 (git tags on the dataset repository, see its card).
 
+## analysis-v6 (2026-11-18): what each radar return is
+
+New, nothing existing changed: `analysis/labels.py` and `analysis/v6.py` (`make analysis-v6-plan`, `make analysis-v6`,
+`make analysis-v6-summary`; report `results/analysis-v6/V6.md`). Replaces the nearest-distance score (and its
+constant-answer baseline) as the result for the moving radar.
+
+- `profiles`: per radar frame of every take, the map's first surface in every 2 deg direction of the beam (the radar
+  does not see behind it), as range-bin masks (4 cm = the radar's range resolution): obstacle (> 0.12 m above the
+  floor, or a tagged person), floor at steep / grazing incidence (<= / > 60 deg); cones +-28 (camera view), +-45
+  (effective field of view, analysis-v5) and +-60 deg; the mapped share of the beam. The nearest obstacle is
+  bit-identical to the analysis-v4 truth.
+- `labels`: raw returns (power peaks 6 / 12 / 18 dB over the frame's median), the detectors at default and at the
+  analysis-v4 tuned settings, and (still takes) the moving returns, each return labelled obstacle / floor / nothing
+  (false positive) at +-1..3 bins. Precision; a shifted-map baseline (the same returns against another moment of the
+  recording) and the lift over it; the range chance; false positives per frame; recall of the nearest obstacle and of
+  every obstacle range interval within 3 m; frame alarms (true / false positive frames, false negatives) at 1.0 / 1.5
+  / 2.0 m; the zero-Doppler share per label (2D configurations); 95 % block-bootstrap intervals.
+- Still takes: their map is the camera's view only, so returns from outside it count as 'nothing' (stated in V6.md).
+
 ## analysis-v5 (2026-11-18): checks of the ground truth, truth cone, tuned moved grids, re-scoring
 
 New, nothing existing changed: `analysis/v5.py` (runs the parts below into `results/analysis-v5/<part>`, reading
