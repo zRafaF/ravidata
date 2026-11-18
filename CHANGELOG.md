@@ -4,6 +4,26 @@ Results folders under `results/` are named after the analysis version that made 
 `runs.jsonl` (step, settings, commit, duration of every run). The dataset on Hugging Face has its own versions
 (git tags on the dataset repository, see its card).
 
+## analysis-v5 (2026-11-18): checks of the ground truth, truth cone, tuned moved grids, re-scoring
+
+New, nothing existing changed: `analysis/v5.py` (runs the parts below into `results/analysis-v5/<part>`, reading
+`results/analysis-v4` only; a part refuses a folder it did not finish, so nothing is overwritten) and
+`analysis/checks.py` (the measurements). `make analysis-v5-plan`, `make analysis-v5`, `make analysis-v5-summary`;
+report in `results/analysis-v5/V5.md`.
+
+- `checks`: error of geometry moved by the map poses (still AprilTags seen again 0-4 s later); leave-one-window-out
+  tag error of all four map models (per-model intrinsics); how much of the radar's +-60 x +-60 deg field of view the
+  local map covers (nearest keyframe only to +-4 s, inside / outside the camera view, with / without the floor plane)
+  and where the truth's nearest obstacle comes from.
+- `fov20`, `fov30`, `fov45`: the arc truth with a narrower cone (in memory: `truth.py` is not edited; +-60 run this way
+  is bit-identical to analysis-v4).
+- `model-mapanything`, `model-da3`, `model-vggt`: the truth from the other networks, with their coverage and transport.
+- `grid`: `grid_imu` and `grid_oracle` tuned with the plain grid's budget (80 trials, pooled, arc); `grid` again as a
+  control (same seed).
+- `summary`: every stored detection table re-scored against every truth (detections do not depend on the truth):
+  0.10 and 0.25 m, error skill over the best constant, r, constant answer with and without the detector's early
+  budget, per recording, 95 % block-bootstrap intervals; and the ceiling on 'found' set by the truth's own error.
+
 ## analysis-v4 (2026-11-17): the ground counts as an obstacle; floor level
 
 - **Truth definition.** The radar is scored on the nearest thing in its field of view, the ground included

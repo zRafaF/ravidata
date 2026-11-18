@@ -2,7 +2,7 @@
 # `make` and `git` are the only other things a machine needs (`apt-get install -y make` on a fresh pod).
 # Code: https://github.com/zRafaF/ravidata   Data: https://huggingface.co/datasets/DoninhaD/ravidata
 .PHONY: analysis-tail help install test rec rec-sim align pack calib targets data data-all data-analysis dataset dataset-upload hf-status hf-patch hf-release \
-        maps fuse static-depth static-depth-refit viz analysis analysis-quick analysis-from-truth paper-figures plots an-tags an-extrinsic an-truth \
+        maps fuse static-depth static-depth-refit viz analysis analysis-quick analysis-from-truth analysis-v5 analysis-v5-plan analysis-v5-summary paper-figures plots an-tags an-extrinsic an-truth \
         an-sensor an-eval an-opt an-eval-tuned an-floor an-ablation story report play pod pod-test pod-status pod-watch pod-setup pod-data pod-frames pod-check pod-run pod-upload pod-stop pod-clean
 
 HF_REPO ?= DoninhaD/ravidata
@@ -74,6 +74,10 @@ help:
 	@echo "                        one step (QUICK=1 for its quick version)"
 	@echo "  make analysis-from-truth   (after a change to the maps / ground truth) truth and every later step into"
 	@echo "                        results/$$RUN_TO (default analysis-v5), reusing tags + calibration of RUN_FROM (~1.5 h)"
+	@echo "  make analysis-v5-plan / analysis-v5 / analysis-v5-summary   checks of the truth (coverage, pose transport,"
+	@echo "                        map models), truth cone 20/30/45 deg, grids moved by IMU / map tuned, re-scoring;"
+	@echo "                        reads results/analysis-v4, writes only new folders results/analysis-v5/<part> (~1 h);"
+	@echo "                        V5_PARTS=\"fov30 grid\" for some parts; report: results/analysis-v5/V5.md"
 	@echo "  make paper-figures    every thesis figure: data from results/FIG_RUN (default analysis-v4) -> the thesis"
 	@echo "                        repo (THESIS=../../UTFPR/tcc1), compiled to THESIS/figures/out (png + pdf)"
 	@echo "  make plots            figures from the existing tables only (seconds); QUICK=1 for the quick tables"
@@ -239,6 +243,16 @@ analysis-tail:
 	$(AN) plots $(AN_BASE)
 	$(AN) report $(AN_BASE)
 	$(AN) story $(AN_BASE)
+
+# analysis-v5: the last checks before writing (analysis/v5.py). Reads results/analysis-v4 only; every part writes
+# into its own new folder results/analysis-v5/<part> and refuses to reuse a folder it did not finish (never overwrites).
+V5_PARTS ?=
+analysis-v5-plan:
+	uv run --group analysis python -m analysis.v5 plan $(V5_PARTS)
+analysis-v5:
+	uv run --group analysis python -m analysis.v5 run $(V5_PARTS) --trials $(TRIALS) --workers $(WORKERS)
+analysis-v5-summary:
+	uv run --group analysis python -m analysis.v5 summary
 
 # The thesis figures: data from results/$(FIG_RUN) (analysis/paper/build.py), copied into the thesis repository, then
 # compiled there by its figures/build.py (Typst) into $(THESIS)/figures/out/*.png / *.pdf.
