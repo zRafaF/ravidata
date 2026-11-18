@@ -56,9 +56,20 @@ def run(take="indoor_course", rec_i=2, start=10.0, dur=20.0, name="fc"):
         b = (rr >= lo) & (rr < hi)
         W = Pt[walk][:, b]
         bands.append(dict(lo=lo, hi=hi, v_med=float(np.sum(W * vm[walk][:, b]) / W.sum())))
+    # analysis-v6: the nearest obstacle / floor of the map in the +-45 deg beam, and every return >= 12 dB labelled
+    pr = P.profile(rec.key)
+    fw = np.flatnonzero(w)
+    D = pr[P.CONE]
+    lines = dict(near_obs=np.c_[t[fw] - t[w][0], D["near_obs"][fw]], near_floor=np.c_[t[fw] - t[w][0], D["near_floor"][fw]])
+    lines = {k: v[np.isfinite(v[:, 1])] for k, v in lines.items()}
+    Rt = P.table(P.V6, "labels", "labels_returns_raw12")
+    q = Rt[(Rt.rec == rec.key) & Rt.f.isin(fw)]
+    returns = [[float(t[int(f_)] - t[w][0]), float(r_), lb] for f_, r_, lb in zip(q.f, q.r, q[f"label_{P.CONE}"])
+               if r_ <= RMAX]
     P.save_json(f"{name}_dados", dict(rec=rec.key, start=start, dur=dur, xlim=[0, float(t[w][-1] - t[w][0])],
                                       ylim=[float(rr[0]), float(rr[-1])], vmax=VMAX, truth=truth, height=height,
-                                      speed=speed[::2], bands=bands, walking_share=float(walk.mean())))
+                                      speed=speed[::2], bands=bands, walking_share=float(walk.mean()),
+                                      lines=lines, returns=returns, cone=P.CONE))
     print(rec.key, "frames", int(w.sum()), "walking", round(float(walk.mean()), 2), bands)
 
 

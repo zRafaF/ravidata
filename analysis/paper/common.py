@@ -55,3 +55,37 @@ def db_over_median(P, lo=3.0, hi=30.0, sl=slice(8, 110)):
     L = 10 * np.log10(np.maximum(P, 1e-15))
     L = L - np.median(L[:, sl], 1, keepdims=True)
     return np.clip((L - lo) / (hi - lo), 0, 1)
+
+
+# ------------------------------------------------------------------ analysis-v5 / v6 results (read only)
+V5 = os.environ.get("TCC_V5", "analysis-v5")
+V6 = os.environ.get("TCC_V6", "analysis-v6")
+CONE, TOL = 45, 2                     # the thesis' main labelling setting (cone +-45 deg, +-2 range bins = +-8 cm)
+LABELS = ("nothing", "floor_grazing", "floor_steep", "obstacle")
+
+
+def table(run: str, part: str, name: str):
+    """A table of another results folder (results/<run>/<part>/tables/<name>.parquet), read only."""
+    import pandas as pd
+    p = C.RESULTS / run / part / "tables" / f"{name}.parquet"
+    if not p.exists():
+        raise SystemExit(f"{p} missing (run make analysis-v5 / analysis-v6 first)")
+    return pd.read_parquet(p)
+
+
+def profile(rec_key: str):
+    """The analysis-v6 per-frame map profile of a recording (labels.load_profile)."""
+    from .. import labels as LB
+    pr = LB.load_profile(f"{V6}/profiles", rec_key)
+    if pr is None:
+        raise SystemExit(f"no analysis-v6 profile for {rec_key}")
+    return pr
+
+
+def label_of(pr, f, r, cone=CONE, tol=TOL):
+    """Labels (one of LABELS, or 'unmapped') of returns at ranges r in frames f, as analysis-v6 does."""
+    from .. import labels as LB
+    f = np.atleast_1d(np.asarray(f, int)); r = np.atleast_1d(np.asarray(r, float))
+    lab = LB._label(pr, cone, tol, f, LB._bins(r))
+    names = ("unmapped",) + LABELS
+    return [names[int(v) + 1] for v in lab]

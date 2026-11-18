@@ -19,9 +19,14 @@ FIGS = [
     ("fig_cascata", []),
     ("fig_cascata", ["outdoor_course", 2, 20.0, 20.0, "fco"]),
     ("fig_cascata", ["indoor_course", 0, 20.0, 20.0, "fh"]),               # the overview figure: around fig_quadro's 30 s
-    ("fig_resultados", []),
     ("fig_hero", []),                         # after fig_quadro (reads fq_dados)
+    ("fig_janelas", []),                      # after fig_quadro (reads fq_dados)
+    ("fig_rotulagem", []),                    # analysis-v6 profiles and labels
+    ("fig_cobertura", []),                    # analysis-v5 coverage
+    ("fig_rotulos", []),                      # analysis-v6 labels
+    ("tabelas", []),                          # the data of every table (tab_*.json)
 ]
+# fig_resultados (detection vs the constant answer, analysis-v4) is no longer in the thesis: replaced by fig_rotulos.
 
 
 def main(only=None):

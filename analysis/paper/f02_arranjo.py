@@ -26,7 +26,7 @@ def run():
     PC.save_json("f02_arranjo", dict(
         take=TAKE, cam_height_m=h, pitch_down_deg=pitch, cam_dx_cm=float(rig["cam_dx_cm"]),
         ant_spacing_mm=ANT_SPACING_MM, d_over_lambda=R.D_OVER_LAMBDA,
-        cam_half_fov_deg=G.HFOV_HALF_DEG, beam_half_deg=TR.ARC_HALF_DEG,
+        cam_half_fov_deg=G.HFOV_HALF_DEG, beam_half_deg=TR.ARC_HALF_DEG, beam_eff_half_deg=PC.CONE,
         pairs=dict(az=list(R.PAIRS["az"]), el=list(R.PAIRS["el"])), n_tx=1, n_rx=3))
     print(h, pitch)
 

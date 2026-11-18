@@ -89,10 +89,11 @@ def run(take="indoor_course", rec_i=0, t_rel=30.0, name="fq"):
     tw = (np.abs(t_w - tt) <= WIN)
     pos = (w["c2w"][tw, :3, 3] - Tw[:3, 3]) @ Tw[:3, :3] * s_w                 # radar track, radar axes at tt
     track = np.c_[pos @ lat, pos @ fw, pos @ n + d0]
-    fan = [[0, 0, cam_h]] + [[1.0 * np.sin(np.radians(a)), 1.0 * np.cos(np.radians(a)), cam_h] for a in range(-60, 61, 10)]
+    fan = [[0, 0, cam_h]] + [[1.0 * np.sin(np.radians(a)), 1.0 * np.cos(np.radians(a)), cam_h]
+           for a in np.linspace(-P.CONE, P.CONE, 10)]
     iso_overlay = dict(radar=iso.project(np.array([[0, 0, cam_h]]))[0][0], foot=iso.project(np.array([[0, 0, 0]]))[0][0],
                        track=iso.project(track)[0], fan=iso.project(np.array(fan))[0], aspect=iso.W / iso.H)
-    # nearest obstacle in the beam, as the truth defines it (height > 0.12 m, |az| <= 60, |el| <= 30 deg)
+    # nearest obstacle in the beam (height > 0.12 m, |az|, |el| <= the v4 truth's cone): kept for the oblique view
     r_all, az_all, el_all = G.polar(Q)
     ob = (hh > TR.H_OBS_MIN) & (np.abs(az_all) <= TR.ARC_HALF_DEG) & (np.abs(el_all) <= TR.ARC_EL_HALF_DEG) & (r_all >= G.R_MIN)
     nearest = None
@@ -108,7 +109,7 @@ def run(take="indoor_course", rec_i=0, t_rel=30.0, name="fq"):
     Pw = (np.abs(x) ** 2).mean((0, 1))
     use = (rng >= G.R_MIN) & (rng <= G.R_MAX)
     L = 10 * np.log10(Pw + 1e-30); L = L - np.median(L[use])
-    pk = [b for b in np.flatnonzero(use)[1:-1] if L[b] >= 10 and L[b] >= L[b - 1] and L[b] >= L[b + 1]]
+    pk = [b for b in np.flatnonzero(use)[1:-1] if L[b] >= 12 and L[b] >= L[b - 1] and L[b] >= L[b + 1]]
     pk = sorted(pk, key=lambda b: -L[b])[:8]
     cal = R.angle_calib()["az"]; a_, b_ = R.PAIRS["az"]
     peaks = []
@@ -117,12 +118,23 @@ def run(take="indoor_course", rec_i=0, t_rel=30.0, name="fq"):
         peaks.append((float(rng[b]), float(L[b]), float(R.phase_to_angle(np.angle(s), cal["sign"], cal["offset_rad"]))))
     Ft = C.load_table("truth_frames")
     row = Ft[Ft.rec == rec.key].iloc[(Ft[Ft.rec == rec.key].t - tt).abs().argmin()]
+    # analysis-v6: the map's first surfaces in the +-45 deg beam at this frame, and each peak's label (+-2 bins)
+    pr = P.profile(rec.key)
+    labs = P.label_of(pr, [f] * len(peaks), [p[0] for p in peaks])
+    peaks = [list(p) + [lb] for p, lb in zip(peaks, labs)]
+    D = pr[P.CONE]
+    bins = lambda m: [float(b * C.BIN_M) for b in np.flatnonzero(m)]
+    v6 = dict(cone=P.CONE, tol_bins=P.TOL, near_obs=float(D["near_obs"][f]), near_floor=float(D["near_floor"][f]),
+              obs_bins=bins(D["obs"][f]), floor_steep_bins=bins(D["fs"][f]), floor_grazing_bins=bins(D["fg"][f]),
+              cover=float(D["cover"][f]))
     P.save_json(f"{name}_dados", dict(
         rec=rec.key, t_rel=tt - rd.t[0], keyframe=i, window=k, window_len=int(len(w["idx"])), n_points=int(len(Q)), bev=BEV, side=SIDE,
         h_max=H_MAX, slice_m=SLICE, iso=iso_overlay, cam_h=cam_h, pitch_deg=pitch, profile=np.c_[rng[use], L[use]], peaks=peaks,
-        truth_arc_m=float(row.arc_r), nearest_obstacle=nearest, floor_in_beam_m=float(row.arc_floor_r), hfov=G.HFOV_HALF_DEG))
+        truth_arc_m=float(row.arc_r), nearest_obstacle=nearest, floor_in_beam_m=float(row.arc_floor_r), hfov=G.HFOV_HALF_DEG,
+        f=f, v6=v6))
     print(f"{rec.key} t {tt - rd.t[0]:.1f}s kf {i} win {k} pts {len(Q)} h {cam_h:.2f} pitch {pitch:.0f} "
-          f"nearest {nearest} truth {row.arc_r:.2f} floor {row.arc_floor_r:.2f} peaks {[(round(p[0], 2), round(p[1]), round(p[2])) for p in peaks]}")
+          f"near obs(45) {v6['near_obs']:.2f} floor(45) {v6['near_floor']:.2f} "
+          f"peaks {[(round(p[0], 2), round(p[1]), round(p[2]), p[3]) for p in peaks]}")
 
 
 if __name__ == "__main__":

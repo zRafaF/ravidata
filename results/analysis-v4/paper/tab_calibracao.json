@@ -1,0 +1,36 @@
+{
+ "sightings": 859,
+ "takes": {
+  "pilot_chairs": {
+   "n": 150,
+   "az_med_deg": 3.2035738242353755,
+   "range_med_cm": 2.8946678776059387
+  },
+  "static_pass1": {
+   "n": 400,
+   "az_med_deg": 2.602757573234357,
+   "range_med_cm": 5.009547393847258
+  },
+  "static_pass2": {
+   "n": 309,
+   "az_med_deg": 2.7824971159151524,
+   "range_med_cm": 2.4104814887637716
+  }
+ },
+ "range_bias_cm": -1.0987565258197218,
+ "range_resid_mad_cm": 3.6007086621340667,
+ "range_resid_rms_cm": 5.6405044332222305,
+ "az_sign": 1.0,
+ "az_offset_rad": 2.9854988166204715,
+ "az_R": 0.9637639219777913,
+ "az_resid_med_deg": 2.775779302788715,
+ "el_sign": 1.0,
+ "el_offset_rad": 0.2456171539150561,
+ "el_R": 0.8746721640404034,
+ "el_resid_med_deg": 5.268387661741782,
+ "az_out_of_sample_deg": [
+  2.8,
+  2.9
+ ],
+ "note": "fitted on the AprilTag person walking in front of the still radar (recording mean removed); az_out_of_sample_deg: fit on one take, tested on the others (check of 2026-11-15, TCC2_DECISIONS)"
+}

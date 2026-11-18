@@ -61,6 +61,21 @@ def run():
         print(take, "LOO |err| median %.1f cm (%.1f %%) n %d; pose graph vs tags: median %.1f %% max %.1f %%; untagged old/new %s" % (
             out[take]["loo_med_abs_cm"], out[take]["loo_med_abs_pct"], len(err), out[take]["agree_med_pct"],
             out[take]["agree_max_pct"], np.round(out[take]["untagged_old_over_new"], 2)))
+    # analysis-v5: geometry moved by the map poses, checked at still tags seen again (|err| in range vs |dt|)
+    Tr = P.table(P.V5, "checks", "transport_pi3x")
+    edges = np.arange(0, 4.001, 0.25)
+    for take in C.CARRIED:
+        g = Tr[Tr["take"] == take]
+        a = np.abs(g.dt.to_numpy()); e = np.abs(g.err_r.to_numpy()) * 100; e3 = g.err_3d.to_numpy() * 100
+        k = np.digitize(a, edges) - 1
+        rows = []
+        for j in range(len(edges) - 1):
+            m = k == j
+            if m.sum() >= 30:
+                rows.append([float((edges[j] + edges[j + 1]) / 2), float(np.median(e[m])), float(np.percentile(e[m], 90)),
+                             float(np.median(e3[m])), int(m.sum())])
+        out[take]["transport"] = rows          # [|dt| centre s, median |range err| cm, p90 cm, median 3D err cm, pairs]
+        out[take]["transport_pairs"] = int(len(g))
     P.save_json("fv_dados", out)
 
 
