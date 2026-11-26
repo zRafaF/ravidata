@@ -2,6 +2,7 @@
 and picks are not touched). Used by the figure picker's "render" button.
 
     python -m analysis.paper.preview <slot> --pick '<json>' --thesis <tcc1 folder> --work <scratch folder>
+                                         [--with '{"quadro": {...}}']
 
 Writes <work>/out/<figure>.png and prints one line per image: "IMAGE <path>"."""
 from __future__ import annotations
@@ -43,6 +44,9 @@ def main(argv=None):
     ap.add_argument("--thesis", required=True)
     ap.add_argument("--work", required=True)
     ap.add_argument("--ppi", type=int, default=150)
+    ap.add_argument("--with", dest="also", default="{}",
+                    help="other slots' candidate picks (JSON {slot: pick}), exported first (e.g. the 'quadro' instant "
+                         "that a 'visao' window should show)")
     a = ap.parse_args(argv)
     thesis, work = Path(a.thesis), Path(a.work)
     t0 = time.time()
@@ -59,8 +63,10 @@ def main(argv=None):
     os.environ["TCC_FIGURES"] = str(figs / "data")
     from . import slots as S
     picks = S.load()
+    also = json.loads(a.also)
+    picks["picks"].update(also)
     picks["picks"][a.slot] = json.loads(a.pick)
-    for mod, slot in EXPORTERS[a.slot]:
+    for mod, slot in [e for s_ in also for e in EXPORTERS[s_]] + EXPORTERS[a.slot]:
         kw = S.args(slot, picks) if slot else {}
         print(f"export {mod} {kw}", flush=True)
         importlib.import_module(f"analysis.paper.{mod}").run(**kw)

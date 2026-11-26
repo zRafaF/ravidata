@@ -68,6 +68,19 @@
   .spinner { display:inline-block; width:14px; height:14px; border:2px solid #cfd8e3; border-top-color:var(--blue); border-radius:50%; animation:spin 0.8s linear infinite; vertical-align:-2px; }
   @keyframes spin { to { transform:rotate(360deg); } }
   .muted { color:var(--mute); }
+  #cands { margin:4px 0 10px; }
+  #cands summary { cursor:pointer; font-weight:600; }
+  .cand { display:grid; grid-template-columns: 70px 1fr 300px; gap:10px; align-items:start; padding:8px 0; border-top:1px solid var(--soft); }
+  .cand .cid { font-weight:700; font-size:14px; }
+  .cand .stars { color:#c28a00; font-size:13px; letter-spacing:1px; }
+  .cand .rev { margin-top:3px; }
+  .cand .data { color:var(--mute); font-size:12px; margin-top:3px; }
+  .cand .thumbs { display:grid; grid-template-columns: 1fr 1fr 1fr; gap:4px; }
+  .cand .thumbs img { width:100%; border:1px solid var(--line); border-radius:4px; display:block; cursor:zoom-in; background:#fff; }
+  .cand .thumbs img:first-child { grid-column: 1 / -1; }
+  .cand.cur { background:#f2f8ff; }
+  #zoom { position:fixed; inset:0; background:rgba(20,30,40,.75); display:flex; align-items:center; justify-content:center; z-index:9; cursor:zoom-out; }
+  #zoom img { max-width:94vw; max-height:94vh; background:#fff; border-radius:6px; }
   kbd { font: 11px monospace; background:var(--soft); border:1px solid var(--line); border-radius:3px; padding:0 4px; }
 </style>
 </head>
@@ -81,6 +94,7 @@
   </aside>
   <main id="main">
     <div class="head"><h2 id="stitle">…</h2><div class="hint" id="shint"></div><div id="sfigs"></div></div>
+    <details id="cands" class="card" open><summary>Candidates found in the data (<span id="ncand">0</span>) — ★ = my rating after looking at the rendered figure; "Load" puts it in the player, then Save pick if you agree</summary><div id="candlist"></div></details>
 
     <!-- radar slots -->
     <div id="radarui">
@@ -166,6 +180,7 @@
   </main>
 </div>
 <div class="toast" id="toast"></div>
+<div id="zoom" class="hidden" onclick="this.classList.add('hidden')"><img alt=""></div>
 
 <script>
 const COL = { 0:"#d5d9de", 1:"#b0453a", 2:"#c9d1d9", 3:"#8a96a3", 4:"#0a6cbf" };
@@ -173,7 +188,7 @@ const LABEL = { unmapped:0, nothing:1, floor_grazing:2, floor_steep:3, obstacle:
 const LNAME = { obstacle:"obstacle", floor_steep:"floor (steep)", floor_grazing:"floor (grazing)", nothing:"nothing", unmapped:"unmapped" };
 const $ = id => document.getElementById(id);
 const S = { info:null, picks:null, slot:null, rec:null, meta:null, img:null, mode:"raw", f:0, win:{start:0, dur:20},
-            playing:false, speed:1, vt:0, vtake:null, frameReq:0, frameData:null, dirTimer:null, lastTick:0 };
+            playing:false, speed:1, vt:0, vtake:null, frameReq:0, frameData:null, dirTimer:null, lastTick:0, cands:{} };
 
 async function api(path, body) {
   const r = await fetch(path, body ? { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(body) } : {});
@@ -225,7 +240,7 @@ async function selectSlot(k) {
   const saved = S.picks.picks[k];
   $("note").value = saved && saved.note ? saved.note : "";
   $("render").innerHTML = "";
-  renderSide();
+  renderSide(); renderCands();
   if (d.kind === "video") { $("radarui").classList.add("hidden"); $("videoui").classList.remove("hidden"); return setupVideo(); }
   $("radarui").classList.remove("hidden"); $("videoui").classList.add("hidden");
   const recs = S.info.recs.filter(r => d.takes.includes(r.take) && (!d.only2d || r.is2d));
@@ -458,6 +473,35 @@ function updateTexts() {
   $("saved").textContent = S.picks.picks[S.slot] ? pickSummary(S.slot, S.picks.picks[S.slot]) + " (" + S.picks.picks[S.slot].saved + ")" : "none (default: " + pickSummary(S.slot, S.picks.effective[S.slot]) + ")";
 }
 
+// ---------------------------------------------------------------- candidates
+function renderCands() {
+  const L = S.cands[S.slot] || [];
+  $("ncand").textContent = L.length; $("cands").classList.toggle("hidden", !L.length);
+  $("candlist").innerHTML = L.map((c, i) => {
+    const r = c.rating ?? null;
+    const stars = r == null ? "" : "★".repeat(r) + "☆".repeat(3 - r);
+    const thumbs = (c.thumbs || []).map(u => `<img src="${u}" title="${u.split("__").pop()}" onclick="zoomImg('${u}')">`).join("");
+    return `<div class="cand" id="cand${i}"><div><div class="cid">${c.id}</div><div class="stars">${stars}</div>
+      <button style="margin-top:6px" onclick="loadCand(${i})">Load</button></div>
+      <div><div class="rev">${c.review || ""}</div><div class="data">${c.why}</div></div>
+      <div class="thumbs">${thumbs || '<span class="muted">no preview rendered</span>'}</div></div>`;
+  }).join("");
+}
+function zoomImg(u) { $("zoom").querySelector("img").src = u; $("zoom").classList.remove("hidden"); }
+async function loadCand(i) {
+  stop();
+  const c = S.cands[S.slot][i], p = c.pick, d = slotDef();
+  document.querySelectorAll(".cand").forEach(e => e.classList.remove("cur")); $("cand" + i).classList.add("cur");
+  if (d.kind === "video") { const take = Object.keys(p)[0]; S.vtake = take; $("vtake").value = take;
+    $("vslider").max = S.info.videos[take].duration.toFixed(2); setVt(p[take]); return; }
+  if (p.rec !== S.rec) await loadRec(p.rec);
+  if (d.kind === "frame") S.f = p.f != null ? p.f : idxAt(p.t);
+  else { S.win.dur = p.dur || d.dur; S.win.start = p.start; clampWin(); syncInputs(); S.f = idxAt(S.win.start + S.win.dur / 2); }
+  const nt = $("note").value.trim();       // tag the note with the candidate's id (the text stays yours)
+  $("note").value = /^\[[^\]]+\]/.test(nt) ? nt.replace(/^\[[^\]]+\]/, `[${c.id}]`) : `[${c.id}] ${nt}`.trim() + " ";
+  drawAll(); requestFrame(); window.scrollTo({ top: $("radarui").offsetTop - 10, behavior: "smooth" });
+}
+
 // ---------------------------------------------------------------- playback
 function setF(f, fetch = true) { S.f = Math.max(0, Math.min(S.meta.n - 1, f)); drawTimeline(); drawZoom(); updateTexts(); if (fetch) requestFrame(); }
 function stop() { S.playing = false; $("play").textContent = "▶ Play"; $("vplay").textContent = "▶ Play"; }
@@ -552,6 +596,7 @@ window.addEventListener("keydown", ev => {
 });
 (async () => {
   S.info = await api("/api/info"); S.picks = await api("/api/picks");
+  try { S.cands = await api("/api/candidates"); } catch (e) { S.cands = {}; }
   renderSide(); await selectSlot(Object.keys(S.info.slots)[0]);
 })().catch(e => { document.body.insertAdjacentHTML("afterbegin", `<pre style="color:#b0453a;padding:10px">${e.message}</pre>`); });
 </script>

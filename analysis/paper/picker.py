@@ -237,6 +237,20 @@ def dirmap(key, f):
     return buf.tobytes()
 
 
+CAND_FILE = HERE / "candidates.json"
+CAND_THUMBS = C.ROOT / "work" / "picker-candidates" / "thumbs"     # rendered previews (not in git)
+
+
+def candidates():
+    """analysis/paper/candidates.json (python -m analysis.paper.candidates) with the rendered previews found."""
+    d = json.loads(CAND_FILE.read_text(encoding="utf-8")) if CAND_FILE.exists() else {}
+    have = sorted(p.name for p in CAND_THUMBS.glob("*")) if CAND_THUMBS.exists() else []
+    for slot, items in d.items():
+        for c in items:
+            c["thumbs"] = [f"/cand/{n}" for n in have if n.startswith((f"{slot}__{c['id']}__", f"{slot}__{c['id']}."))]
+    return d
+
+
 def slots_info():
     recs = [dict(key=k, take=r.take, config=r.config, is2d=r.is2d) for k, r in RECS.items()]
     sl = {k: {kk: vv for kk, vv in v.items()} for k, v in S.SLOTS.items()}
@@ -277,6 +291,13 @@ class Handler(BaseHTTPRequestHandler):
                 return self._send(200, slots_info())
             if u.path == "/api/picks":
                 return self._send(200, S.load() | dict(effective={k: S.current(k) for k in S.SLOTS}))
+            if u.path == "/api/candidates":
+                return self._send(200, candidates())
+            if u.path.startswith("/cand/"):
+                f = (CAND_THUMBS / u.path[len("/cand/"):]).resolve()
+                if CAND_THUMBS.resolve() not in f.parents or not f.exists():
+                    return self._send(404, "")
+                return self._send(200, f.read_bytes(), mimetypes.guess_type(f.name)[0] or "image/png")
             if u.path == "/api/meta":
                 return self._send(200, meta(q["rec"]))
             if u.path == "/api/rt.png":

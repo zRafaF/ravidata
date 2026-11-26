@@ -15,7 +15,10 @@ the still-radar window, one video frame per take) it saves the chosen moment wit
 Typst in a scratch folder (`analysis/paper/preview.py`), so the real figures are not touched. `make paper-figures`
 now reads the picks (`build.figs()` through `slots.args`); without a pick, each slot's default reproduces the earlier
 figures. `fig_estatico.run` and `f03_dados.run` take the moment as arguments; `paper/common.out()` honours
-`TCC_PAPER_OUT` (previews only).
+`TCC_PAPER_OUT` (previews only). `analysis/paper/candidates.py` finds a few different candidate moments per slot from
+the data (rules in its docstring) into `analysis/paper/candidates.json`, with a hand-written rating and review of each
+after looking at the rendered figure; the picker lists them under each slot (previews in `work/picker-candidates`, not in
+git). `fig_hero` now searches every keyframe for an AprilTag if none is near the instant (it failed for some instants).
 
 ## analysis-v6 (2026-11-18): what each radar return is
 

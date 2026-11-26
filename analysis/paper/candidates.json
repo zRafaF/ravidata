@@ -1,0 +1,963 @@
+{
+ "quadro": [
+  {
+   "id": "Q1",
+   "pick": {
+    "rec": "indoor_course/01_D1_tcc-1d-40mm",
+    "t": 54.405,
+    "f": 1816
+   },
+   "why": "01_D1 1D t 54.4 s: 3 returns (obstacle), nearest obstacle 1.35 m without a return, map 71 %, 0.83 m/s, video sharpness 162",
+   "stats": {
+    "returns": 3,
+    "labels": [
+     "obstacle"
+    ],
+    "near_obs": 1.35,
+    "found": false,
+    "cover": 0.71,
+    "speed": 0.83,
+    "max_snr": 26.8,
+    "sharp": 162,
+    "bright": 122
+   },
+   "rating": 2,
+   "review": "Chair in front of the balcony railing; the camera shows it clearly. 3 obstacle returns (chair, railing, wall); the nearest obstacle (chair, 1.35 m) has its closest return just outside the 8 cm tolerance, so it counts as missed: an honest example of the low recall. Simple, readable map."
+  },
+  {
+   "id": "Q2",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "t": 46.433,
+    "f": 503
+   },
+   "why": "02_D1 2D t 46.4 s: 4 returns (obstacle), nearest obstacle 1.14 m WITH a return, map 85 %, 0.43 m/s, video sharpness 113",
+   "stats": {
+    "returns": 4,
+    "labels": [
+     "obstacle"
+    ],
+    "near_obs": 1.14,
+    "found": true,
+    "cover": 0.85,
+    "speed": 0.43,
+    "max_snr": 28.4,
+    "sharp": 113,
+    "bright": 116
+   },
+   "rating": 0,
+   "review": "Parapet wall with the building outside; nearest obstacle found. The camera is mostly sky and the far building, so it reads less well than the others."
+  },
+  {
+   "id": "Q3",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "t": 69.866,
+    "f": 767
+   },
+   "why": "02_D1 2D t 69.9 s: 2 returns (floor_steep, obstacle), nearest obstacle 2.65 m without a return, map 71 %, 0.9 m/s, video sharpness 540",
+   "stats": {
+    "returns": 2,
+    "labels": [
+     "floor_steep",
+     "obstacle"
+    ],
+    "near_obs": 2.65,
+    "found": false,
+    "cover": 0.71,
+    "speed": 0.9,
+    "max_snr": 27.4,
+    "sharp": 540,
+    "bright": 114
+   },
+   "rating": 1,
+   "review": "Cobogo screen at ~2.9 m with a steep-floor return at 2.2 m (grey): the only candidate with a floor return. Nearest obstacle (2.65 m) missed. The strongest peak (screen) is beyond the labelled returns; check the profile in 2-6."
+  },
+  {
+   "id": "Q4",
+   "pick": {
+    "rec": "indoor_course/03_D1_tcc-2d-40mm",
+    "t": 41.036,
+    "f": 687
+   },
+   "why": "03_D1 2D t 41.0 s: 3 returns (obstacle), nearest obstacle 1.01 m without a return, map 72 %, 0.76 m/s, video sharpness 227",
+   "stats": {
+    "returns": 3,
+    "labels": [
+     "obstacle"
+    ],
+    "near_obs": 1.01,
+    "found": false,
+    "cover": 0.72,
+    "speed": 0.76,
+    "max_snr": 34.1,
+    "sharp": 227,
+    "bright": 134
+   },
+   "rating": 3,
+   "review": "Doorway with an AprilTag on the wall and the richest 3D map (boxes, chairs, the whole route): the best-looking 4-4 / 1-1. Nearest obstacle (door frame, 1.0 m) missed; returns on the far wall at 1.8 / 2.2 m."
+  },
+  {
+   "id": "Q5",
+   "pick": {
+    "rec": "indoor_course/03_D1_tcc-2d-40mm",
+    "t": 66.889,
+    "f": 1126
+   },
+   "why": "03_D1 2D t 66.9 s: 2 returns (nothing, obstacle), nearest obstacle 1.09 m WITH a return, map 85 %, 0.88 m/s, video sharpness 468",
+   "stats": {
+    "returns": 2,
+    "labels": [
+     "nothing",
+     "obstacle"
+    ],
+    "near_obs": 1.09,
+    "found": true,
+    "cover": 0.85,
+    "speed": 0.88,
+    "max_snr": 20.6,
+    "sharp": 468,
+    "bright": 126
+   },
+   "rating": 3,
+   "review": "Door at 1.1 m found AND a red 'nothing' at 0.85 m right in front of it: found nearest + a false positive in one frame, the clearest illustration of the labels. Camera shows the door and the screen."
+  }
+ ],
+ "visao": [
+  {
+   "id": "V1",
+   "pick": {
+    "rec": "indoor_course/01_D1_tcc-1d-40mm",
+    "start": 49.4,
+    "dur": 20.0
+   },
+   "why": "around Q1 (01_D1 1D 49.4-69.4 s): walking 82 %, nearest obstacle range changes 1.4 m, map 64 %",
+   "stats": {
+    "walking": 0.83,
+    "span": 1.42,
+    "cover": 0.65,
+    "pairs_with": "Q1"
+   },
+   "rating": 2,
+   "review": "Pairs with Q1. Clean approach diagonals with the orange line on them; mostly walking."
+  },
+  {
+   "id": "V2",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "start": 40.9,
+    "dur": 20.0
+   },
+   "why": "around Q2 (02_D1 2D 40.9-60.9 s): walking 78 %, nearest obstacle range changes 1.7 m, map 61 %",
+   "stats": {
+    "walking": 0.78,
+    "span": 1.73,
+    "cover": 0.62,
+    "pairs_with": "Q2"
+   },
+   "rating": 1,
+   "review": "Pairs with Q2. Busy, several overlapping traces."
+  },
+  {
+   "id": "V3",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "start": 55.9,
+    "dur": 20.0
+   },
+   "why": "around Q3 (02_D1 2D 55.9-75.9 s): walking 83 %, nearest obstacle range changes 1.8 m, map 67 %",
+   "stats": {
+    "walking": 0.83,
+    "span": 1.81,
+    "cover": 0.68,
+    "pairs_with": "Q3"
+   },
+   "rating": 1,
+   "review": "Pairs with Q3. Clean; the instant is late in the window (14 s)."
+  },
+  {
+   "id": "V4",
+   "pick": {
+    "rec": "indoor_course/03_D1_tcc-2d-40mm",
+    "start": 30.0,
+    "dur": 20.0
+   },
+   "why": "around Q4 (03_D1 2D 30.0-50.0 s): walking 68 %, nearest obstacle range changes 2.2 m, map 67 %",
+   "stats": {
+    "walking": 0.69,
+    "span": 2.2,
+    "cover": 0.68,
+    "pairs_with": "Q4"
+   },
+   "rating": 3,
+   "review": "Pairs with Q4. Strongest traces and the largest change of the nearest-obstacle range (2.2 m); rich map."
+  },
+  {
+   "id": "V5",
+   "pick": {
+    "rec": "indoor_course/03_D1_tcc-2d-40mm",
+    "start": 55.4,
+    "dur": 20.0
+   },
+   "why": "around Q5 (03_D1 2D 55.4-75.4 s): walking 59 %, nearest obstacle range changes 1.7 m, map 67 %",
+   "stats": {
+    "walking": 0.6,
+    "span": 1.73,
+    "cover": 0.67,
+    "pairs_with": "Q5"
+   },
+   "rating": 2,
+   "review": "Pairs with Q5. A curved trace near 1 m (walking around something) and later approaches; varied."
+  }
+ ],
+ "rotulagem": [
+  {
+   "id": "L1",
+   "pick": {
+    "rec": "indoor_course/01_D1_tcc-1d-40mm",
+    "t": 6.579,
+    "f": 221
+   },
+   "stats": {
+    "returns": 5,
+    "labels": [
+     "floor_steep",
+     "obstacle"
+    ],
+    "obstacle_intervals": 2,
+    "changed": 3,
+    "cover": 0.89
+   },
+   "why": "indoor 01_D1 1D f 221: 5 returns (floor_steep, obstacle), 2 obstacle interval(s), 3 label(s) change with the other instant's map, map 89 %",
+   "rating": 2,
+   "review": "4 obstacle + 1 floor returns; with the other instant's map one obstacle becomes floor. Camera looks down at the floor tiles and tags."
+  },
+  {
+   "id": "L2",
+   "pick": {
+    "rec": "indoor_course/03_D1_tcc-2d-40mm",
+    "t": 66.546,
+    "f": 1120
+   },
+   "stats": {
+    "returns": 4,
+    "labels": [
+     "nothing",
+     "obstacle"
+    ],
+    "obstacle_intervals": 1,
+    "changed": 3,
+    "cover": 0.78
+   },
+   "why": "indoor 03_D1 2D f 1120: 4 returns (nothing, obstacle), 1 obstacle interval(s), 3 label(s) change with the other instant's map, map 78 %",
+   "rating": 0,
+   "review": "Avoid for explaining the baseline: here the other instant's map makes it look BETTER (3 'nothing' become obstacle), the opposite of the usual case."
+  },
+  {
+   "id": "L3",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "t": 5.176,
+    "f": 62
+   },
+   "stats": {
+    "returns": 4,
+    "labels": [
+     "floor_steep",
+     "obstacle"
+    ],
+    "obstacle_intervals": 1,
+    "changed": 2,
+    "cover": 0.98
+   },
+   "why": "indoor 02_D1 2D f 62: 4 returns (floor_steep, obstacle), 1 obstacle interval(s), 2 label(s) change with the other instant's map, map 98 %",
+   "rating": 3,
+   "review": "Exactly the shifted-baseline story: now 2 obstacle + 2 floor, with the map of another instant 0 obstacle + 2 floor + 2 nothing. One obstacle interval, clean bands. Camera looks at the floor (tags), which is fine for this figure."
+  },
+  {
+   "id": "L4",
+   "pick": {
+    "rec": "outdoor_course/01_D2_tcc-1d-40mm",
+    "t": 83.681,
+    "f": 2802
+   },
+   "stats": {
+    "returns": 5,
+    "labels": [
+     "floor_steep",
+     "nothing",
+     "obstacle"
+    ],
+    "obstacle_intervals": 2,
+    "changed": 2,
+    "cover": 0.99
+   },
+   "why": "outdoor 01_D2 1D f 2802: 5 returns (floor_steep, nothing, obstacle), 2 obstacle interval(s), 2 label(s) change with the other instant's map, map 99 %",
+   "rating": 2,
+   "review": "Outdoor, next to the current pick (f 2753): a red self-return at 0.4 m in both rows, and floor returns that become obstacle with the shifted map. Camera shows only grass and tags."
+  }
+ ],
+ "cascata_interna": [
+  {
+   "id": "I1",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "start": 27.0,
+    "dur": 20.0
+   },
+   "why": "02_D1 2D 27-47 s: walking 59 %, obstacle 78 % (recording 83 %), nothing 20 %, nearest found 34 % (recording 22 %), nearest-obstacle range changes 1.8 m",
+   "stats": {
+    "start": 27.0,
+    "walk": 0.59,
+    "span": 1.8,
+    "cover": 0.69,
+    "obstacle": 0.79,
+    "nothing": 0.21,
+    "floor": 0.01,
+    "recall": 0.34,
+    "self": 0.1,
+    "far_obstacle": 0.92,
+    "per_frame": 4.44
+   },
+   "rating": 1,
+   "review": "Typical enough, but the walking-speed panel has a spike at ~9 s (trajectory glitch)."
+  },
+  {
+   "id": "I2",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "start": 42.0,
+    "dur": 20.0
+   },
+   "why": "02_D1 2D 42-62 s: walking 74 %, obstacle 59 % (recording 83 %), nothing 40 %, nearest found 25 % (recording 22 %), nearest-obstacle range changes 1.7 m",
+   "stats": {
+    "start": 42.0,
+    "walk": 0.74,
+    "span": 1.73,
+    "cover": 0.61,
+    "obstacle": 0.59,
+    "nothing": 0.4,
+    "floor": 0.01,
+    "recall": 0.26,
+    "self": 0.1,
+    "far_obstacle": 0.58,
+    "per_frame": 2.41
+   },
+   "rating": 0,
+   "review": "Atypical: 59 % obstacle / 41 % nothing (recording 83 %). Only if you want to show a bad stretch."
+  },
+  {
+   "id": "I3",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "start": 57.0,
+    "dur": 20.0
+   },
+   "why": "02_D1 2D 57-77 s: walking 78 %, obstacle 83 % (recording 83 %), nothing 13 %, nearest found 20 % (recording 22 %), nearest-obstacle range changes 1.8 m",
+   "stats": {
+    "start": 57.0,
+    "walk": 0.79,
+    "span": 1.81,
+    "cover": 0.68,
+    "obstacle": 0.83,
+    "nothing": 0.14,
+    "floor": 0.03,
+    "recall": 0.2,
+    "self": 0.06,
+    "far_obstacle": 0.85,
+    "per_frame": 2.65
+   },
+   "rating": 1,
+   "review": "Clean traces, but the speed panel drops to ~0 twice at 14-16 s (trajectory glitch)."
+  },
+  {
+   "id": "I4",
+   "pick": {
+    "rec": "indoor_course/03_D1_tcc-2d-40mm",
+    "start": 26.0,
+    "dur": 20.0
+   },
+   "why": "03_D1 2D 26-46 s: walking 60 %, obstacle 88 % (recording 89 %), nothing 7 %, nearest found 17 % (recording 18 %), nearest-obstacle range changes 2.2 m",
+   "stats": {
+    "start": 26.0,
+    "walk": 0.6,
+    "span": 2.2,
+    "cover": 0.71,
+    "obstacle": 0.89,
+    "nothing": 0.08,
+    "floor": 0.04,
+    "recall": 0.17,
+    "self": 0.02,
+    "far_obstacle": 0.89,
+    "per_frame": 3.22
+   },
+   "rating": 3,
+   "review": "Most typical: 88 % obstacle vs 89 % for the recording, recall 17 % vs 18 %. Smooth speed, clear approaches, the returns sit on the traces."
+  },
+  {
+   "id": "I5",
+   "pick": {
+    "rec": "indoor_course/03_D1_tcc-2d-40mm",
+    "start": 55.0,
+    "dur": 20.0
+   },
+   "why": "03_D1 2D 55-75 s: walking 59 %, obstacle 85 % (recording 89 %), nothing 12 %, nearest found 25 % (recording 18 %), nearest-obstacle range changes 1.7 m",
+   "stats": {
+    "start": 55.0,
+    "walk": 0.6,
+    "span": 1.73,
+    "cover": 0.67,
+    "obstacle": 0.85,
+    "nothing": 0.13,
+    "floor": 0.02,
+    "recall": 0.25,
+    "self": 0.02,
+    "far_obstacle": 0.84,
+    "per_frame": 2.77
+   },
+   "rating": 2,
+   "review": "Also typical (85 %); a curved trace near 1 m then approaches. Good alternative to I4."
+  }
+ ],
+ "cascata_externa": [
+  {
+   "id": "O1",
+   "pick": {
+    "rec": "outdoor_course/02_D2_tcc-2d-40mm-12fps",
+    "start": 0.0,
+    "dur": 20.0
+   },
+   "why": "02_D2 2D 0-20 s: walking 67 %, obstacle 44 % (recording 59 %), nothing 15 %, nearest found 41 % (recording 8 %), floor 39 %, a self-return (< 0.6 m) in 28 % of frames",
+   "stats": {
+    "start": 0.0,
+    "walk": 0.68,
+    "span": 2.77,
+    "cover": 0.61,
+    "obstacle": 0.44,
+    "nothing": 0.16,
+    "floor": 0.4,
+    "recall": 0.42,
+    "self": 0.28,
+    "far_obstacle": 0.3,
+    "per_frame": 1.81
+   },
+   "rating": 0,
+   "review": "Standing still for the first ~7 s."
+  },
+  {
+   "id": "O2",
+   "pick": {
+    "rec": "outdoor_course/02_D2_tcc-2d-40mm-12fps",
+    "start": 19.0,
+    "dur": 20.0
+   },
+   "why": "02_D2 2D 19-39 s: walking 96 %, obstacle 55 % (recording 59 %), nothing 2 %, nearest found 4 % (recording 8 %), floor 41 %, a self-return (< 0.6 m) in 3 % of frames",
+   "stats": {
+    "start": 19.0,
+    "walk": 0.97,
+    "span": 2.48,
+    "cover": 0.54,
+    "obstacle": 0.56,
+    "nothing": 0.03,
+    "floor": 0.42,
+    "recall": 0.05,
+    "self": 0.03,
+    "far_obstacle": 0.46,
+    "per_frame": 1.22
+   },
+   "rating": 1,
+   "review": "Few returns; a speed glitch at 4 s; no self-return band."
+  },
+  {
+   "id": "O3",
+   "pick": {
+    "rec": "outdoor_course/03_D2_tcc-2d-40mm",
+    "start": 13.0,
+    "dur": 20.0
+   },
+   "why": "03_D2 2D 13-33 s: walking 100 %, obstacle 60 % (recording 72 %), nothing 23 %, nearest found 6 % (recording 8 %), floor 15 %, a self-return (< 0.6 m) in 30 % of frames",
+   "stats": {
+    "start": 13.0,
+    "walk": 1.0,
+    "span": 2.46,
+    "cover": 0.46,
+    "obstacle": 0.61,
+    "nothing": 0.24,
+    "floor": 0.15,
+    "recall": 0.07,
+    "self": 0.31,
+    "far_obstacle": 0.42,
+    "per_frame": 1.33
+   },
+   "rating": 3,
+   "review": "The self-return row at ~0.4 m (red) is visible for the first 10 s, then obstacles approaching; walking all the time. The one that shows the outdoor false positives."
+  },
+  {
+   "id": "O4",
+   "pick": {
+    "rec": "outdoor_course/03_D2_tcc-2d-40mm",
+    "start": 30.0,
+    "dur": 20.0
+   },
+   "why": "03_D2 2D 30-50 s: walking 100 %, obstacle 89 % (recording 72 %), nothing 6 %, nearest found 5 % (recording 8 %), floor 4 %, a self-return (< 0.6 m) in 4 % of frames",
+   "stats": {
+    "start": 30.0,
+    "walk": 1.0,
+    "span": 1.01,
+    "cover": 0.56,
+    "obstacle": 0.89,
+    "nothing": 0.07,
+    "floor": 0.04,
+    "recall": 0.05,
+    "self": 0.04,
+    "far_obstacle": 0.67,
+    "per_frame": 1.41
+   },
+   "rating": 2,
+   "review": "Many clean obstacle approaches (89 % obstacle, above the recording's 72 %), but almost no self-returns: shows the radar at its best outdoors."
+  },
+  {
+   "id": "O5",
+   "pick": {
+    "rec": "outdoor_course/03_D2_tcc-2d-40mm",
+    "start": 70.0,
+    "dur": 20.0
+   },
+   "why": "03_D2 2D 70-90 s: walking 88 %, obstacle 83 % (recording 72 %), nothing 4 %, nearest found 6 % (recording 8 %), floor 11 %, a self-return (< 0.6 m) in 7 % of frames",
+   "stats": {
+    "start": 70.0,
+    "walk": 0.88,
+    "span": 2.28,
+    "cover": 0.58,
+    "obstacle": 0.83,
+    "nothing": 0.05,
+    "floor": 0.12,
+    "recall": 0.07,
+    "self": 0.08,
+    "far_obstacle": 0.51,
+    "per_frame": 1.67
+   },
+   "rating": 0,
+   "review": "Ends with a stop; atypical."
+  }
+ ],
+ "parado": [
+  {
+   "id": "P1",
+   "pick": {
+    "rec": "static_pass1/09_S2_tcc-2d-40mm",
+    "start": 49.0,
+    "dur": 10.0
+   },
+   "stats": {
+    "tag_cover": 0.6,
+    "agree": 0.98,
+    "span": 2.9,
+    "dist": [
+     0.86,
+     3.76
+    ]
+   },
+   "why": "static_pass1 09_S2 2D 49.0-59.0 s: person tag seen in 60 % of the window, 0.86-3.76 m, the strongest moving return within 20 cm of the tag in 98 % of the sightings",
+   "rating": 0,
+   "review": "Cluttered: the person comes within 0.5 m and there is multipath."
+  },
+  {
+   "id": "P2",
+   "pick": {
+    "rec": "static_pass1/08_S2_tcc-2d-40mm-12fps",
+    "start": 1.0,
+    "dur": 10.0
+   },
+   "stats": {
+    "tag_cover": 0.55,
+    "agree": 0.98,
+    "span": 2.38,
+    "dist": [
+     0.88,
+     3.25
+    ]
+   },
+   "why": "static_pass1 08_S2 2D 1.0-11.0 s: person tag seen in 55 % of the window, 0.88-3.25 m, the strongest moving return within 20 cm of the tag in 98 % of the sightings",
+   "rating": 2,
+   "review": "Clean V (0.9-3.2 m), 3.2 cm error in the window; tag seen only part of the time."
+  },
+  {
+   "id": "P3",
+   "pick": {
+    "rec": "static_pass2/07_S2_tcc-1d-40mm",
+    "start": 15.0,
+    "dur": 10.0
+   },
+   "stats": {
+    "tag_cover": 0.65,
+    "agree": 0.96,
+    "span": 2.11,
+    "dist": [
+     0.5,
+     2.61
+    ]
+   },
+   "why": "static_pass2 07_S2 1D 15.0-25.0 s: person tag seen in 65 % of the window, 0.5-2.61 m, the strongest moving return within 20 cm of the tag in 96 % of the sightings",
+   "rating": 3,
+   "review": "The current figure: clean V 0.5-2.6 m; its in-figure error (1.9 cm, 2.2 deg) is the number quoted in the text. If you pick another window, the numbers printed in the figure change."
+  },
+  {
+   "id": "P4",
+   "pick": {
+    "rec": "static_pass2/09_S2_tcc-2d-40mm",
+    "start": 33.5,
+    "dur": 10.0
+   },
+   "stats": {
+    "tag_cover": 0.5,
+    "agree": 1.0,
+    "span": 1.78,
+    "dist": [
+     0.64,
+     2.42
+    ]
+   },
+   "why": "static_pass2 09_S2 2D 33.5-43.5 s: person tag seen in 50 % of the window, 0.64-2.42 m, the strongest moving return within 20 cm of the tag in 100 % of the sightings",
+   "rating": 0,
+   "review": "Cluttered near the radar (strong still returns that do not cancel)."
+  },
+  {
+   "id": "P5",
+   "pick": {
+    "rec": "pilot_chairs/05_walk_tcc-1d-40mm",
+    "start": 0.0,
+    "dur": 10.0
+   },
+   "stats": {
+    "tag_cover": 0.5,
+    "agree": 1.0,
+    "span": 1.53,
+    "dist": [
+     1.1,
+     2.63
+    ]
+   },
+   "why": "pilot_chairs 05_walk 1D 0.0-10.0 s: person tag seen in 50 % of the window, 1.1-2.63 m, the strongest moving return within 20 cm of the tag in 100 % of the sightings",
+   "rating": 2,
+   "review": "Cleanest V, and the person is visible (blurred) in the camera panel; pilot take, 4.2 cm error."
+  },
+  {
+   "id": "P6",
+   "pick": {
+    "rec": "pilot_chairs/04_chairs_tcc-2d-40mm",
+    "start": 0.0,
+    "dur": 10.0
+   },
+   "stats": {
+    "tag_cover": 0.5,
+    "agree": 0.98,
+    "span": 1.49,
+    "dist": [
+     1.27,
+     2.76
+    ]
+   },
+   "why": "pilot_chairs 04_chairs 2D 0.0-10.0 s: person tag seen in 50 % of the window, 1.27-2.76 m, the strongest moving return within 20 cm of the tag in 98 % of the sightings",
+   "rating": 2,
+   "review": "Clean V, 2.5 cm error; pilot take."
+  }
+ ],
+ "dados": [
+  {
+   "id": "PC-1",
+   "pick": {
+    "pilot_chairs": 67.0
+   },
+   "take": "pilot_chairs",
+   "stats": {
+    "sharp": 593,
+    "bright": 140,
+    "tags": 2,
+    "person": false
+   },
+   "why": "pilot_chairs 67 s: sharpness 593 (take median 585), 2 tag(s)",
+   "rating": 1,
+   "review": "Chairs with tags, nobody in view."
+  },
+  {
+   "id": "PC-2",
+   "pick": {
+    "pilot_chairs": 147.0
+   },
+   "take": "pilot_chairs",
+   "stats": {
+    "sharp": 606,
+    "bright": 138,
+    "tags": 3,
+    "person": true
+   },
+   "why": "pilot_chairs 147 s: sharpness 606 (take median 585), 3 tag(s), person tag",
+   "rating": 3,
+   "review": "Person with the chest tag walking between the tagged chairs: shows everything of the take."
+  },
+  {
+   "id": "PC-3",
+   "pick": {
+    "pilot_chairs": 181.0
+   },
+   "take": "pilot_chairs",
+   "stats": {
+    "sharp": 571,
+    "bright": 140,
+    "tags": 3,
+    "person": true
+   },
+   "why": "pilot_chairs 181 s: sharpness 571 (take median 585), 3 tag(s), person tag",
+   "rating": 1,
+   "review": "Person from behind."
+  },
+  {
+   "id": "PC-now",
+   "pick": {
+    "pilot_chairs": 51.0
+   },
+   "take": "pilot_chairs",
+   "stats": {},
+   "why": "pilot_chairs 51 s: the frame in the current figure",
+   "rating": 1,
+   "review": "Current: chairs only."
+  },
+  {
+   "id": "S1-1",
+   "pick": {
+    "static_pass1": 333.0
+   },
+   "take": "static_pass1",
+   "stats": {
+    "sharp": 457,
+    "bright": 142,
+    "tags": 6,
+    "person": true
+   },
+   "why": "static_pass1 333 s: sharpness 457 (take median 425), 6 tag(s), person tag",
+   "rating": 1,
+   "review": "Person from behind with the tag pole."
+  },
+  {
+   "id": "S1-2",
+   "pick": {
+    "static_pass1": 371.0
+   },
+   "take": "static_pass1",
+   "stats": {
+    "sharp": 478,
+    "bright": 141,
+    "tags": 6,
+    "person": true
+   },
+   "why": "static_pass1 371 s: sharpness 478 (take median 425), 6 tag(s), person tag",
+   "rating": 3,
+   "review": "Person facing the camera (blurred) with the tag pole and chest tag."
+  },
+  {
+   "id": "S1-3",
+   "pick": {
+    "static_pass1": 421.0
+   },
+   "take": "static_pass1",
+   "stats": {
+    "sharp": 471,
+    "bright": 144,
+    "tags": 7,
+    "person": true
+   },
+   "why": "static_pass1 421 s: sharpness 471 (take median 425), 7 tag(s), person tag",
+   "rating": 1,
+   "review": "Person from behind."
+  },
+  {
+   "id": "S1-now",
+   "pick": {
+    "static_pass1": 243.0
+   },
+   "take": "static_pass1",
+   "stats": {},
+   "why": "static_pass1 243 s: the frame in the current figure",
+   "rating": 1,
+   "review": "Current: person very close, cut at the frame edge."
+  },
+  {
+   "id": "S2-1",
+   "pick": {
+    "static_pass2": 197.0
+   },
+   "take": "static_pass2",
+   "stats": {
+    "sharp": 409,
+    "bright": 122,
+    "tags": 5,
+    "person": true
+   },
+   "why": "static_pass2 197 s: sharpness 409 (take median 358), 5 tag(s), person tag",
+   "rating": 1,
+   "review": "Person from behind."
+  },
+  {
+   "id": "S2-2",
+   "pick": {
+    "static_pass2": 237.0
+   },
+   "take": "static_pass2",
+   "stats": {
+    "sharp": 438,
+    "bright": 125,
+    "tags": 5,
+    "person": false
+   },
+   "why": "static_pass2 237 s: sharpness 438 (take median 358), 5 tag(s)",
+   "rating": 2,
+   "review": "Person side-on with the pole."
+  },
+  {
+   "id": "S2-3",
+   "pick": {
+    "static_pass2": 295.0
+   },
+   "take": "static_pass2",
+   "stats": {
+    "sharp": 390,
+    "bright": 119,
+    "tags": 6,
+    "person": true
+   },
+   "why": "static_pass2 295 s: sharpness 390 (take median 358), 6 tag(s), person tag",
+   "rating": 3,
+   "review": "Person facing with chest tag and the pole held across: every tag in view."
+  },
+  {
+   "id": "S2-now",
+   "pick": {
+    "static_pass2": 116.0
+   },
+   "take": "static_pass2",
+   "stats": {},
+   "why": "static_pass2 116 s: the frame in the current figure",
+   "rating": 1,
+   "review": "Current: only the pole tip, nobody."
+  },
+  {
+   "id": "IN-1",
+   "pick": {
+    "indoor_course": 5.0
+   },
+   "take": "indoor_course",
+   "stats": {
+    "sharp": 510,
+    "bright": 140,
+    "tags": 1,
+    "person": false
+   },
+   "why": "indoor_course 5 s: sharpness 510 (take median 155), 1 tag(s)",
+   "rating": 1,
+   "review": "Lab bench, start of the route."
+  },
+  {
+   "id": "IN-2",
+   "pick": {
+    "indoor_course": 53.0
+   },
+   "take": "indoor_course",
+   "stats": {
+    "sharp": 320,
+    "bright": 144,
+    "tags": 3,
+    "person": false
+   },
+   "why": "indoor_course 53 s: sharpness 320 (take median 155), 3 tag(s)",
+   "rating": 3,
+   "review": "Looking down the route with floor tags and the doorway: says 'carried walk'."
+  },
+  {
+   "id": "IN-3",
+   "pick": {
+    "indoor_course": 201.0
+   },
+   "take": "indoor_course",
+   "stats": {
+    "sharp": 368,
+    "bright": 139,
+    "tags": 4,
+    "person": true
+   },
+   "why": "indoor_course 201 s: sharpness 368 (take median 155), 4 tag(s), person tag",
+   "rating": 2,
+   "review": "Desk with tags and the pole."
+  },
+  {
+   "id": "IN-now",
+   "pick": {
+    "indoor_course": 95.0
+   },
+   "take": "indoor_course",
+   "stats": {},
+   "why": "indoor_course 95 s: the frame in the current figure",
+   "rating": 2,
+   "review": "Current: the cobogo screen on the balcony."
+  },
+  {
+   "id": "OUT-1",
+   "pick": {
+    "outdoor_course": 5.0
+   },
+   "take": "outdoor_course",
+   "stats": {
+    "sharp": 3110,
+    "bright": 121,
+    "tags": 0,
+    "person": false
+   },
+   "why": "outdoor_course 5 s: sharpness 3110 (take median 929), 0 tag(s)",
+   "rating": 0,
+   "review": "Tilted, railing in the foreground."
+  },
+  {
+   "id": "OUT-2",
+   "pick": {
+    "outdoor_course": 81.0
+   },
+   "take": "outdoor_course",
+   "stats": {
+    "sharp": 2141,
+    "bright": 123,
+    "tags": 0,
+    "person": false
+   },
+   "why": "outdoor_course 81 s: sharpness 2141 (take median 929), 0 tag(s)",
+   "rating": 2,
+   "review": "Open lawn and trees; no obstacle close."
+  },
+  {
+   "id": "OUT-3",
+   "pick": {
+    "outdoor_course": 113.0
+   },
+   "take": "outdoor_course",
+   "stats": {
+    "sharp": 2610,
+    "bright": 128,
+    "tags": 2,
+    "person": false
+   },
+   "why": "outdoor_course 113 s: sharpness 2610 (take median 929), 2 tag(s)",
+   "rating": 0,
+   "review": "Only grass and two tags."
+  },
+  {
+   "id": "OUT-now",
+   "pick": {
+    "outdoor_course": 203.0
+   },
+   "take": "outdoor_course",
+   "stats": {},
+   "why": "outdoor_course 203 s: the frame in the current figure",
+   "rating": 3,
+   "review": "Benches with tags on the lawn: the outdoor obstacles."
+  }
+ ]
+}

@@ -32,7 +32,9 @@ def run():
                                   cv2.aruco.DetectorParameters())
     sizes = C.tag_sizes()
     best = None
-    for k in sorted(tm.kf, key=lambda k: abs(int(k) - i0))[:80]:
+    for n_, k in enumerate(sorted(tm.kf, key=lambda k: abs(int(k) - i0))):   # nearest 80 first; further only if none
+        if n_ >= 80 and best is not None:
+            break
         im = cv2.cvtColor(cv2.imread(str(rgb_dir / f"{int(k):06d}.jpg")), cv2.COLOR_BGR2RGB)
         corners, ids, _ = det.detectMarkers(cv2.cvtColor(im, cv2.COLOR_RGB2GRAY))
         for cn, tid in zip(corners or [], ids.ravel() if ids is not None else []):
