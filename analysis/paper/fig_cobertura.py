@@ -51,8 +51,8 @@ def maps(take):
 
 def raster(share):
     import matplotlib
-    cm = matplotlib.colormaps["Blues"]
-    img = cm(0.05 + 0.9 * np.clip(share, 0, 1))[:, :, :3][::-1]
+    cm = matplotlib.colormaps["Greys"]           # restrained palette (tcc1 figures.md F16)
+    img = cm(0.05 + 0.7 * np.clip(share, 0, 1))[:, :, :3][::-1]    # max mid-dark grey: the black boxes stay visible
     return (np.repeat(np.repeat(img, PX, 0), PX, 1) * 255).astype(np.uint8)
 
 

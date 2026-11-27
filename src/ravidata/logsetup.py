@@ -1,4 +1,4 @@
-"""Logging for humans *and* agents.
+"""Logging for the console and for later analysis.
 
 Two log files are written for every run (plus the console / GUI):
 
@@ -6,7 +6,7 @@ Two log files are written for every run (plus the console / GUI):
   **spam is collapsed**: after ``burst`` identical-template messages inside ``window_s``,
   further ones are counted and replaced by one summary line.
 * ``summary.log`` — INFO and up with much stricter collapsing. It is meant to be read as
-  context by an agent: lifecycle, configuration, chip responses, warnings, errors and
+  a short digest of the run: lifecycle, configuration, chip responses, warnings, errors and
   periodic health lines.
 
 "Identical" means the same logger, level and *message template* (``record.msg`` before

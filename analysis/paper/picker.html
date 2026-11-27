@@ -117,11 +117,11 @@
         <canvas id="strip"></canvas>
         <div class="legend">
           <label><input type="checkbox" id="showret" checked> returns ≥ 12 dB:</label>
-          <span><span class="sw" style="background:var(--blue)"></span>obstacle</span>
-          <span><span class="sw" style="background:var(--grey)"></span>floor (steep)</span>
-          <span><span class="sw" style="background:var(--light)"></span>floor (grazing)</span>
-          <span><span class="sw" style="background:var(--red)"></span>nothing (false positive)</span>
-          <label><input type="checkbox" id="showobs" checked> <span class="sw" style="background:var(--orange)"></span>nearest obstacle (map, ±45°)</label>
+          <span><span class="sw" style="background:#0072B2"></span>obstacle</span>
+          <span><span class="sw" style="background:#E69F00"></span>floor (steep)</span>
+          <span><span class="sw" style="background:#F2C879"></span>floor (grazing)</span>
+          <span><span class="sw" style="background:#CC79A7"></span>nothing (false positive)</span>
+          <label><input type="checkbox" id="showobs" checked> <span class="sw" style="background:#009E73"></span>nearest obstacle (map, ±45°)</label>
           <label><input type="checkbox" id="showfloor" checked> <span class="sw" style="background:#5d6b78"></span>nearest floor</label>
           <span>strip: walking speed (0–1.2 m/s), <span style="color:var(--orange)">|</span> tag seen</span>
         </div>
@@ -183,7 +183,7 @@
 <div id="zoom" class="hidden" onclick="this.classList.add('hidden')"><img alt=""></div>
 
 <script>
-const COL = { 0:"#d5d9de", 1:"#b0453a", 2:"#c9d1d9", 3:"#8a96a3", 4:"#0a6cbf" };
+const COL = { 0:"#d5d9de", 1:"#CC79A7", 2:"#F2C879", 3:"#E69F00", 4:"#0072B2" };   // thesis palette (lib.typ)
 const LABEL = { unmapped:0, nothing:1, floor_grazing:2, floor_steep:3, obstacle:4 };
 const LNAME = { obstacle:"obstacle", floor_steep:"floor (steep)", floor_grazing:"floor (grazing)", nothing:"nothing", unmapped:"unmapped" };
 const $ = id => document.getElementById(id);
@@ -325,7 +325,7 @@ function drawTimeline() {
 function overlays(g, X, Y, f0, f1, r) {
   const m = S.meta;
   if ($("showfloor").checked && m.near_floor) { g.fillStyle = "#5d6b78"; for (let f = f0; f <= f1; f++) { const v = m.near_floor[f]; if (v != null && v <= m.rmax) g.fillRect(X(m.t[f]) - 0.6, Y(v) - 0.6, 1.2, 1.2); } }
-  if ($("showobs").checked && m.near_obs) { g.fillStyle = "#c2571a"; for (let f = f0; f <= f1; f++) { const v = m.near_obs[f]; if (v != null && v <= m.rmax) g.fillRect(X(m.t[f]) - 0.8, Y(v) - 0.8, 1.6, 1.6); } }
+  if ($("showobs").checked && m.near_obs) { g.fillStyle = "#009E73"; for (let f = f0; f <= f1; f++) { const v = m.near_obs[f]; if (v != null && v <= m.rmax) g.fillRect(X(m.t[f]) - 0.8, Y(v) - 0.8, 1.6, 1.6); } }
   if ($("showret").checked && m.returns) {
     for (const [f, rr, l] of m.returns) { if (f < f0 || f > f1 || rr > m.rmax) continue;
       g.fillStyle = COL[l]; g.beginPath(); g.arc(X(m.t[f]), Y(rr), r, 0, 6.3); g.fill(); }

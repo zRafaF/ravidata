@@ -41,7 +41,7 @@ as lines drifting to shorter range.<br>
 head-height zone. Big markers = detections. In the simulator, crosses = true scatterers.<br>
 <b>Range–Doppler / elevation</b>: range–Doppler image in 2D modes; otherwise elevation angle per bin.<br><br>
 <b>Markers</b> (F1–F6) are written to the run log with the frame number. Use them: they are what lets
-an agent line up your observations with the data.<br><br>
+the analysis line up your observations with the data.<br><br>
 <b>Logs</b>: every Start creates <code>runs/&lt;time&gt;_&lt;source&gt;_&lt;preset&gt;/</code> with summary.log, verbose.log,
 meta.json, events.jsonl, SESSION_REPORT.md and (if Record is on) cubes.h5. <code>runs/LATEST.txt</code> points to the
 newest one."""

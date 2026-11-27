@@ -1,5 +1,5 @@
 """Run session: one directory per connect/replay with logs, metadata, events, optional raw
-recording and an agent-readable ``SESSION_REPORT.md``.
+recording and a readable ``SESSION_REPORT.md``.
 
 Layout::
 
@@ -9,7 +9,7 @@ Layout::
         meta.json          config, derived values, validation, chip command log, params, stats
         events.jsonl       notes, markers, state changes, alert on/off transitions, param changes
         cubes.h5           raw DWORDs + timestamps + per-frame primary detection (only if recording)
-        SESSION_REPORT.md  human/agent digest, rewritten periodically and at close
+        SESSION_REPORT.md  readable digest, rewritten periodically and at close
     runs/LATEST.txt        path of the most recent run
 """
 

@@ -1,0 +1,141 @@
+{
+ "version": 1,
+ "picks": {
+  "cfar": {
+   "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+   "t": 69.866,
+   "f": 767,
+   "note": "[Q3] chosen in chat 2026-11-26: best display of the CFAR threshold",
+   "saved": "2026-11-26 09:14:12"
+  },
+  "cascata_externa": {
+   "rec": "outdoor_course/03_D2_tcc-2d-40mm",
+   "start": 13.0,
+   "dur": 20.0,
+   "note": "[O3] chosen in chat 2026-11-26; panel (b) hard to read -> redesign (see docs/FIGURE_REVIEW.md in tcc1)",
+   "saved": "2026-11-26 09:14:12"
+  },
+  "parado": {
+   "rec": "pilot_chairs/05_walk_tcc-1d-40mm",
+   "start": 0.0,
+   "dur": 10.0,
+   "note": "[P5] chosen in chat 2026-11-26: no still returns, top view (c) very good; panel (d) camera frame not liked -> (d) to be dropped/redone",
+   "saved": "2026-11-26 09:14:12"
+  },
+  "dados": {
+   "pilot_chairs": 67.0,
+   "static_pass1": 371.0,
+   "static_pass2": 295.0,
+   "indoor_course": 5.0,
+   "outdoor_course": 203.0,
+   "note": "PC-1, S1-2, S2-3, IN-1; outdoor: current 203 s (benches with tags = the outdoor obstacles)",
+   "saved": "2026-11-26 10:06:34"
+  },
+  "quadro": {
+   "rec": "indoor_course/03_D1_tcc-2d-40mm",
+   "t": 66.889,
+   "f": 1126,
+   "note": "[Q5] chosen 2026-11-26 (Q4/Q5 both liked; Q5 also shows the far wall)",
+   "saved": "2026-11-26 10:06:34"
+  },
+  "visao": {
+   "rec": "indoor_course/03_D1_tcc-2d-40mm",
+   "start": 55.4,
+   "dur": 20.0,
+   "note": "[V5] pairs with Q5; chosen 2026-11-26",
+   "saved": "2026-11-26 10:06:34"
+  },
+  "rotulagem": {
+   "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+   "t": 5.176,
+   "f": 62,
+   "note": "[L3] chosen 2026-11-26; panel (d) dropped",
+   "saved": "2026-11-26 10:06:34"
+  },
+  "cascata_interna": {
+   "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+   "start": 27.0,
+   "dur": 20.0,
+   "note": "[I1] chosen 2026-11-26 (user: I1/I2 show the data best; I2 atypical)",
+   "saved": "2026-11-26 10:06:34"
+  }
+ },
+ "history": [
+  {
+   "slot": "cfar",
+   "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+   "t": 69.866,
+   "f": 767,
+   "note": "[Q3] chosen in chat 2026-11-26: best display of the CFAR threshold",
+   "saved": "2026-11-26 09:14:12"
+  },
+  {
+   "slot": "cascata_externa",
+   "rec": "outdoor_course/03_D2_tcc-2d-40mm",
+   "start": 13.0,
+   "dur": 20.0,
+   "note": "[O3] chosen in chat 2026-11-26; panel (b) hard to read -> redesign (see docs/FIGURE_REVIEW.md in tcc1)",
+   "saved": "2026-11-26 09:14:12"
+  },
+  {
+   "slot": "parado",
+   "rec": "pilot_chairs/05_walk_tcc-1d-40mm",
+   "start": 0.0,
+   "dur": 10.0,
+   "note": "[P5] chosen in chat 2026-11-26: no still returns, top view (c) very good; panel (d) camera frame not liked -> (d) to be dropped/redone",
+   "saved": "2026-11-26 09:14:12"
+  },
+  {
+   "slot": "dados",
+   "pilot_chairs": 67.0,
+   "static_pass1": 371.0,
+   "static_pass2": 295.0,
+   "indoor_course": 5.0,
+   "outdoor_course": 203.0,
+   "note": "PC-1, S1-2, S2-3, IN-1 chosen in chat 2026-11-26; outdoor still open: OUT-2 (81 s) or the current 203 s",
+   "saved": "2026-11-26 09:14:12"
+  },
+  {
+   "slot": "quadro",
+   "rec": "indoor_course/03_D1_tcc-2d-40mm",
+   "t": 66.889,
+   "f": 1126,
+   "note": "[Q5] chosen 2026-11-26 (Q4/Q5 both liked; Q5 also shows the far wall)",
+   "saved": "2026-11-26 10:06:34"
+  },
+  {
+   "slot": "visao",
+   "rec": "indoor_course/03_D1_tcc-2d-40mm",
+   "start": 55.4,
+   "dur": 20.0,
+   "note": "[V5] pairs with Q5; chosen 2026-11-26",
+   "saved": "2026-11-26 10:06:34"
+  },
+  {
+   "slot": "rotulagem",
+   "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+   "t": 5.176,
+   "f": 62,
+   "note": "[L3] chosen 2026-11-26; panel (d) dropped",
+   "saved": "2026-11-26 10:06:34"
+  },
+  {
+   "slot": "cascata_interna",
+   "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+   "start": 27.0,
+   "dur": 20.0,
+   "note": "[I1] chosen 2026-11-26 (user: I1/I2 show the data best; I2 atypical)",
+   "saved": "2026-11-26 10:06:34"
+  },
+  {
+   "slot": "dados",
+   "pilot_chairs": 67.0,
+   "static_pass1": 371.0,
+   "static_pass2": 295.0,
+   "indoor_course": 5.0,
+   "outdoor_course": 203.0,
+   "note": "PC-1, S1-2, S2-3, IN-1; outdoor: current 203 s (benches with tags = the outdoor obstacles)",
+   "saved": "2026-11-26 10:06:34"
+  }
+ ]
+}

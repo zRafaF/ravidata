@@ -28,13 +28,17 @@ def run(take="indoor_course", rec_i=2, start=10.0, dur=20.0, name="fc"):
         v = np.zeros(Pd.shape[1])
     vm = (Pd * v[None, :, None]).sum(1) / np.maximum(Pt, 1e-30)           # power-weighted radial speed
     a = P.db_over_median(Pt, lo=3, hi=25, sl=slice(None))                  # 0..1
-    # (a) power, as in the other range-time figures
-    P.save_png(f"{name}_pot", P.to_rgb(np.flipud(a.T)))
+    # (a) power, as in the other range-time figures (columns on a uniform time grid: see P.on_time_grid)
+    tw = t[w] - t[w][0]
+    _, ag = P.on_time_grid(tw, a)
+    P.save_png(f"{name}_pot", P.to_rgb(np.flipud(ag.T)))
+    P.save_png(f"{name}_potg", P.to_rgb(np.flipud(ag.T) ** 0.7 * 0.75, cmap="Greys"))   # grey, under coloured labels
     # (b) colour = radial speed, opacity = power (on white)
     s = np.clip(vm / VMAX, -1, 1)
     dark = np.array([0.15, 0.15, 0.18]); blue = np.array([0.04, 0.42, 0.85]); red = np.array([0.80, 0.20, 0.12])
     col = np.where(s[..., None] < 0, dark + (-s[..., None]) * (blue - dark), dark + s[..., None] * (red - dark))
     rgb = 1 - (a[..., None] ** 0.7) * (1 - col)
+    _, rgb = P.on_time_grid(tw, rgb, fill=1.0)
     P.save_png(f"{name}_dop", (np.flipud(np.transpose(rgb, (1, 0, 2))) * 255).astype(np.uint8))
     # truth and radar height
     Ft = C.load_table("truth_frames"); Ft = Ft[Ft.rec == rec.key].sort_values("t")
@@ -64,8 +68,10 @@ def run(take="indoor_course", rec_i=2, start=10.0, dur=20.0, name="fc"):
     lines = {k: v[np.isfinite(v[:, 1])] for k, v in lines.items()}
     Rt = P.table(P.V6, "labels", "labels_returns_raw12")
     q = Rt[(Rt.rec == rec.key) & Rt.f.isin(fw)]
-    returns = [[float(t[int(f_)] - t[w][0]), float(r_), lb] for f_, r_, lb in zip(q.f, q.r, q[f"label_{P.CONE}"])
-               if r_ <= RMAX]
+    from .. import nada as NA                    # 'nothing' split into out / rig / none (analysis/nada.py)
+    cls = NA.load()
+    returns = [[float(t[int(f_)] - t[w][0]), float(r_), NA.refine(lb, rec.key, f_, r_, cls)]
+               for f_, r_, lb in zip(q.f, q.r, q[f"label_{P.CONE}"]) if r_ <= RMAX]
     P.save_json(f"{name}_dados", dict(rec=rec.key, start=start, dur=dur, xlim=[0, float(t[w][-1] - t[w][0])],
                                       ylim=[float(rr[0]), float(rr[-1])], vmax=VMAX, truth=truth, height=height,
                                       speed=speed[::2], bands=bands, walking_share=float(walk.mean()),

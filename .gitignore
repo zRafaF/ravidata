@@ -25,3 +25,14 @@ pod/third_party/
 Thumbs.db
 .vscode/
 .idea/
+
+# local notes and scratch
+Claude outputs/
+
+# candidate frames of the figure picker (only the chosen ones are kept)
+results/analysis-v4/paper/c[ijo][0-9][0-9][0-9]_*
+!results/analysis-v4/paper/ci575_*
+!results/analysis-v4/paper/ci710_*
+!results/analysis-v4/paper/co290_*
+results/analysis-v4/paper/fqv[0-9]_*
+results/analysis-v4/paper/fqo[0-9]_*

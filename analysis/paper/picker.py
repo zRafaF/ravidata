@@ -74,9 +74,9 @@ def power(key, mode):
 def rt_png(key, mode):
     import cv2
     import matplotlib
-    _, rng, keep = radar(key)
+    rd, rng, keep = radar(key)
     L = power(key, mode)[:, keep]
-    a = np.clip((L - 3) / (25 - 3), 0, 1)
+    _, a = P.on_time_grid(rd.t - rd.t[0], np.clip((L - 3) / (25 - 3), 0, 1))   # columns uniform in time
     rgb = (matplotlib.colormaps["magma_r"](a.T[::-1])[..., :3] * 255).astype(np.uint8)
     ok, buf = cv2.imencode(".png", cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR))
     return buf.tobytes()

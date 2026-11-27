@@ -57,8 +57,11 @@ def run(name="fl"):
     for take in C.CARRIED:
         g = J[J["take"] == take]
         where[take] = {}
-        for lab in ("obstacle", "floor_steep", "floor_grazing", "nothing"):
-            x = g[g[k] == lab]
+        from .. import nada as NA
+        cl = NA.load()
+        sub = np.array([NA.refine(lb, a, b, c, cl) for lb, a, b, c in zip(g[k], g.rec, g.f, g.r)])
+        for lab in ("obstacle", "floor_steep", "floor_grazing", "nothing", "nothing_out", "nothing_rig", "nothing_none"):
+            x = g[(g[k] == lab).to_numpy() | (sub == lab)]
             z = x.zero_doppler.dropna() if "zero_doppler" in x else x.r.iloc[:0]
             where[take][lab] = dict(n=int(len(x)), r_q10_50_90=np.percentile(x.r, [10, 50, 90]).tolist() if len(x) else None,
                                     share_below_0_6m=float((x.r < 0.6).mean()) if len(x) else None,

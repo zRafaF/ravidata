@@ -123,6 +123,122 @@
    "review": "Door at 1.1 m found AND a red 'nothing' at 0.85 m right in front of it: found nearest + a false positive in one frame, the clearest illustration of the labels. Camera shows the door and the screen."
   }
  ],
+ "cfar": [
+  {
+   "id": "Q1",
+   "pick": {
+    "rec": "indoor_course/01_D1_tcc-1d-40mm",
+    "t": 54.405,
+    "f": 1816
+   },
+   "why": "01_D1 1D t 54.4 s: 3 returns (obstacle), nearest obstacle 1.35 m without a return, map 71 %, 0.83 m/s, video sharpness 162",
+   "stats": {
+    "returns": 3,
+    "labels": [
+     "obstacle"
+    ],
+    "near_obs": 1.35,
+    "found": false,
+    "cover": 0.71,
+    "speed": 0.83,
+    "max_snr": 26.8,
+    "sharp": 162,
+    "bright": 122
+   }
+  },
+  {
+   "id": "Q2",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "t": 46.433,
+    "f": 503
+   },
+   "why": "02_D1 2D t 46.4 s: 4 returns (obstacle), nearest obstacle 1.14 m WITH a return, map 85 %, 0.43 m/s, video sharpness 113",
+   "stats": {
+    "returns": 4,
+    "labels": [
+     "obstacle"
+    ],
+    "near_obs": 1.14,
+    "found": true,
+    "cover": 0.85,
+    "speed": 0.43,
+    "max_snr": 28.4,
+    "sharp": 113,
+    "bright": 116
+   }
+  },
+  {
+   "id": "Q3",
+   "pick": {
+    "rec": "indoor_course/02_D1_tcc-2d-40mm-12fps",
+    "t": 69.866,
+    "f": 767
+   },
+   "why": "02_D1 2D t 69.9 s: 2 returns (floor_steep, obstacle), nearest obstacle 2.65 m without a return, map 71 %, 0.9 m/s, video sharpness 540",
+   "stats": {
+    "returns": 2,
+    "labels": [
+     "floor_steep",
+     "obstacle"
+    ],
+    "near_obs": 2.65,
+    "found": false,
+    "cover": 0.71,
+    "speed": 0.9,
+    "max_snr": 27.4,
+    "sharp": 540,
+    "bright": 114
+   },
+   "rating": 3,
+   "review": "Your pick for 2-6: the cobogo screen at ~2.9 m and a floor return at 2.2 m over a flat noise floor; the fixed threshold and CA-CFAR differ visibly."
+  },
+  {
+   "id": "Q4",
+   "pick": {
+    "rec": "indoor_course/03_D1_tcc-2d-40mm",
+    "t": 41.036,
+    "f": 687
+   },
+   "why": "03_D1 2D t 41.0 s: 3 returns (obstacle), nearest obstacle 1.01 m without a return, map 72 %, 0.76 m/s, video sharpness 227",
+   "stats": {
+    "returns": 3,
+    "labels": [
+     "obstacle"
+    ],
+    "near_obs": 1.01,
+    "found": false,
+    "cover": 0.72,
+    "speed": 0.76,
+    "max_snr": 34.1,
+    "sharp": 227,
+    "bright": 134
+   }
+  },
+  {
+   "id": "Q5",
+   "pick": {
+    "rec": "indoor_course/03_D1_tcc-2d-40mm",
+    "t": 66.889,
+    "f": 1126
+   },
+   "why": "03_D1 2D t 66.9 s: 2 returns (nothing, obstacle), nearest obstacle 1.09 m WITH a return, map 85 %, 0.88 m/s, video sharpness 468",
+   "stats": {
+    "returns": 2,
+    "labels": [
+     "nothing",
+     "obstacle"
+    ],
+    "near_obs": 1.09,
+    "found": true,
+    "cover": 0.85,
+    "speed": 0.88,
+    "max_snr": 20.6,
+    "sharp": 468,
+    "bright": 126
+   }
+  }
+ ],
  "visao": [
   {
    "id": "V1",

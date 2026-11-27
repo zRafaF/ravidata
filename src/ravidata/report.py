@@ -1,4 +1,4 @@
-"""Builds ``SESSION_REPORT.md``: a compact, structured digest of one run for humans and agents.
+"""Builds ``SESSION_REPORT.md``: a compact, structured digest of one run of the run, for review after the recording.
 
 Order: verdict first, then the things that usually explain a bad run (validation issues,
 rejected chip commands, link/parse problems), then processing results and the timeline.

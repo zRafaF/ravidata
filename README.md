@@ -6,6 +6,21 @@ repository holds the tools to record, align and analyse the data, and to rebuild
 
 - **Code:** <https://github.com/zRafaF/ravidata> (PolyForm Noncommercial 1.0.0)
 - **Data:** <https://huggingface.co/datasets/DoninhaD/ravidata> (CC BY-NC 4.0)
+- **Thesis:** *Ground truth na resolução do radar: reconstrução 3D feed-forward para ondas milimétricas de baixo custo
+  em movimento* (R. F. Meneses, UTFPR, 2026), source in <https://github.com/zRafaF/tcc1>
+
+![20 s of the carried indoor walk: the phone keyframe, a local 3D map from a feed-forward network and the radar's
+range-time power with the map's ground truth](docs/figures/ravidata.gif)
+
+## In short
+
+The phone video is reconstructed into local metric 3D maps by a feed-forward multi-view network (Pi3X), the
+AprilTags give the metric scale, and the first surface in each direction of the radar's beam is the ground truth of
+every radar frame. Each radar return is then labelled obstacle, floor or nothing. Measured on held-out tags, the map
+error is 2.6 cm (indoor) and 1.6 cm (outdoor) at the median, below the radar's 4 cm range cell. With the radar
+carried, 79 % of the returns above 12 dB fall on obstacles (+0.19 over the map of another moment), but the nearest
+obstacle has a return in only 16 % of the frames. Details, limits and every number: the thesis and
+`results/analysis-v6/V6.md`.
 
 ## The dataset
 
@@ -52,7 +67,8 @@ image width), at least one per second when standing still, so near-identical fra
 motion-blurred candidate (sharpness, the variance of the Laplacian, below half the recent median) is skipped for
 the next sharp one. Walking gives about 2 keyframes per second. Each keyframe is turned upright, undistorted with
 the calibrated intrinsics, tone-mapped from Log to normal contrast and resized to 518 × 518. The takes are cut
-into windows of 64 keyframes that share 16 with the next one, so the windows can be chained afterwards; no model
+into windows of 64 keyframes that share 16 with the next one (48 sharing 12 for Pi3X and Depth Anything 3, where 64
+does not fit in 24 GB), so the windows can be chained afterwards; no model
 ever sees a whole take at once.
 
 The AprilTags are **not** given to the models: they are kept as independent ground truth. On the PC, the floor
@@ -89,7 +105,9 @@ Steps write tables; figures are drawn from the tables. See
 
 | folder | status |
 |---|---|
-| `results/analysis-v4` | **current.** The radar is scored on the nearest thing in its ±60°×±60° field of view, the ground included; floor level fixed (desk tops are no longer taken for the floor). All steps: tags and calibration (from v2), truth, sensor, eval, ablation, arc-view tuning (pooled, 80 trials, five families), floor, plots, report, story. |
+| `results/analysis-v6` | **thesis.** Labels of every radar return (obstacle, floor steep / grazing, nothing) in the ±45° useful beam, ±8 cm tolerance, the map of another moment as the chance baseline, block-bootstrap intervals; report `V6.md`. `analysis/nada.py` splits the "nothing" returns into surface outside the beam, rig echo and no surface. |
+| `results/analysis-v5` | coverage of the radar's field by the map, the scale and pose-transport checks on held-out tags, the model comparison; report `V5.md`. |
+| `results/analysis-v4` | base run. The radar is scored on the nearest thing in its ±60°×±60° field of view, the ground included; floor level fixed (desk tops are no longer taken for the floor). All steps: tags and calibration (from v2), truth, sensor, eval, ablation, arc-view tuning (pooled, 80 trials, five families), floor, plots, report, story. |
 | `results/analysis-v2` | superseded: indoor time alignment and radar-camera calibration from the walking person. Kept because v4 reuses its tags and calibration (`analysis.seed`). |
 
 What changed and why: [CHANGELOG.md](CHANGELOG.md). `analysis-v1` (in git history) and `analysis-v3` are not
@@ -191,4 +209,16 @@ phone video, the IMU and the radar on one clock.
 
 ## Citation
 
-To be added with the thesis (UTFPR, 2026).
+```bibtex
+@thesis{meneses2026groundtruth,
+  author      = {Meneses, Rafael Farias},
+  title       = {Ground truth na resolução do radar: reconstrução {3D} feed-forward para ondas milimétricas de baixo custo em movimento},
+  type        = {Trabalho de Conclusão de Curso (Bacharelado em Engenharia de Computação)},
+  institution = {Universidade Tecnológica Federal do Paraná},
+  address     = {Toledo},
+  year        = {2026}
+}
+```
+
+The README animation is made by `scripts/readme_gif.py`; the thesis figures by `make paper-figures`
+(`analysis/paper`).

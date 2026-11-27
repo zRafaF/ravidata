@@ -4,6 +4,20 @@ Results folders under `results/` are named after the analysis version that made 
 `runs.jsonl` (step, settings, commit, duration of every run). The dataset on Hugging Face has its own versions
 (git tags on the dataset repository, see its card).
 
+## Figure fixes (2026-11-26): range-time images on true time; separate CFAR frame
+
+- Range-time images (`fig_cascata`, `fig_estatico`, the picker) are resampled to a uniform time grid
+  (`paper/common.on_time_grid`). Before, one image column per radar frame drifted up to 0.5 s against the time axis
+  and the overlays in the 2D recordings (~10 % of frames lost), which made the labelled returns look skewed against
+  the power image.
+- New picker slot `cfar` (Fig. 2.6 gets its own frame, exported by `fig_quadro` as `fcf_*`); `quadro` no longer
+  decides Fig. 2.6. `preview --with` renders a window together with the frame it should show.
+- `picks.json`: first picks agreed in review (cfar, cascata_externa, parado, dados).
+- Review 2 (same day): every slot picked (Q5, V5, L3, I1, O3, P5, Q3, dados); `fig_quadro` also exports the map
+  painted at each return's range (`*_isop`, Fig. 5.4) and a 2 m beam wedge; `fig_cascata` a grey power image
+  (`*_potg`, Fig. 5.5) under the coloured labels; `fig_rotulagem` draws the floor in orange (thesis palette); the
+  picker uses the same colours.
+
 ## Figure picker (2026-11-18): choosing the moments the thesis figures show
 
 No result changes. `make figure-picker` opens a local browser tool (`analysis/paper/picker.py` + `picker.html`): it

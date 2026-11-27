@@ -277,6 +277,10 @@ THESIS  ?= ../../UTFPR/tcc1
 paper-figures: export RAVIDATA_RUN = $(FIG_RUN)
 paper-figures: export TCC_FIGURES = $(abspath $(THESIS))/figures/data
 paper-figures:
+	uv run --group analysis python -m analysis.nada --merge || true
+	uv run --group analysis python -m analysis.nada --export
+	uv run --group analysis python scripts/noise_ceiling_v6.py
+	uv run --group analysis python scripts/nada_none_gap.py
 	uv run --group analysis python -m analysis.paper.build
 	cd "$(THESIS)" && uv run --no-project --with typst python figures/build.py
 

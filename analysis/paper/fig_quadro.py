@@ -89,7 +89,7 @@ def run(take="indoor_course", rec_i=0, t_rel=30.0, name="fq"):
     tw = (np.abs(t_w - tt) <= WIN)
     pos = (w["c2w"][tw, :3, 3] - Tw[:3, 3]) @ Tw[:3, :3] * s_w                 # radar track, radar axes at tt
     track = np.c_[pos @ lat, pos @ fw, pos @ n + d0]
-    fan = [[0, 0, cam_h]] + [[1.0 * np.sin(np.radians(a)), 1.0 * np.cos(np.radians(a)), cam_h]
+    fan = [[0, 0, cam_h]] + [[2.0 * np.sin(np.radians(a)), 2.0 * np.cos(np.radians(a)), cam_h]
            for a in np.linspace(-P.CONE, P.CONE, 10)]
     iso_overlay = dict(radar=iso.project(np.array([[0, 0, cam_h]]))[0][0], foot=iso.project(np.array([[0, 0, 0]]))[0][0],
                        track=iso.project(track)[0], fan=iso.project(np.array(fan))[0], aspect=iso.W / iso.H)
@@ -122,12 +122,54 @@ def run(take="indoor_course", rec_i=0, t_rel=30.0, name="fq"):
     pr = P.profile(rec.key)
     labs = P.label_of(pr, [f] * len(peaks), [p[0] for p in peaks])
     peaks = [list(p) + [lb] for p, lb in zip(peaks, labs)]
+    # 'nothing' split as analysis/nada.py does: a surface at the range in front of the radar outside the first-surface
+    # profile (out), else an echo nearer than NEAR_M (rig), else none
+    from .. import nada as NA
+    Vr = G.to_radar(Q[hh > TR.H_OBS_MIN], TR.t_rc()); Vr = Vr[Vr[:, 2] >= 0]; rv = np.linalg.norm(Vr, axis=1)
+    for p in peaks:
+        if p[3] == "nothing":
+            p[3] = "nothing_" + ("out" if (np.abs(rv - p[0]) <= NA.TOL_M).any() else "rig" if p[0] < NA.NEAR_M else "none")
     D = pr[P.CONE]
     bins = lambda m: [float(b * C.BIN_M) for b in np.flatnonzero(m)]
     v6 = dict(cone=P.CONE, tol_bins=P.TOL, near_obs=float(D["near_obs"][f]), near_floor=float(D["near_floor"][f]),
               obs_bins=bins(D["obs"][f]), floor_steep_bins=bins(D["fs"][f]), floor_grazing_bins=bins(D["fg"][f]),
               cover=float(D["cover"][f]))
-    P.save_json(f"{name}_dados", dict(
+    # the map painted by the returns (Fig. 5.4b): the map points that can produce each return — inside the +-45 deg
+    # beam, on the first surface of their 2 deg direction (the radar does not see behind it, as the labels), at the
+    # return's range +-TOL bins — in the label's colour; every other point in its own (lightened) colour. Range only: no radar angle.
+    from .. import labels as LB
+    rr, az_r, el_r = G.polar(G.to_radar(Q, TR.t_rc()))
+    cone = P.CONE; na = int(round(2 * cone / LB.CELL_DEG))
+    inb = (np.abs(az_r) <= cone) & (np.abs(el_r) <= cone) & (rr >= G.R_MIN) & (rr <= G.R_MAX + 0.3)
+    cid = np.full(len(rr), -1)
+    ia = np.clip(np.floor((az_r[inb] + cone) / LB.CELL_DEG).astype(int), 0, na - 1)
+    ie = np.clip(np.floor((el_r[inb] + cone) / LB.CELL_DEG).astype(int), 0, na - 1)
+    cid[inb] = ie * na + ia
+    first = np.full(na * na, np.inf); np.minimum.at(first, cid[inb], rr[inb])
+    tol = P.TOL * C.BIN_M
+    visible = inb.copy(); visible[inb] = rr[inb] <= first[cid[inb]] + tol
+    # label colours of tcc1 figures/lib.typ (F16); the map keeps the video's colours, lightened a little so the
+    # painted points stand out (author, 2026-11-26)
+    LCOL = dict(obstacle=(0, 114, 178), floor_steep=(230, 159, 0), floor_grazing=(242, 200, 121), nothing=(26, 26, 26),
+                nothing_out=(86, 180, 233))      # sky blue: the surface outside the useful beam that matches a 'nothing'
+    vq = G.to_radar(Q, TR.t_rc())
+    ob_front = (hh > TR.H_OBS_MIN) & (vq[:, 2] >= 0) & (rr <= G.R_MAX + 0.3)
+    base = (255 - (255 - RGB.astype(float)) * 0.75).astype(np.uint8)                   # real colours, 25 % lighter
+    paint = np.zeros(len(rr), int) - 1
+    painted = []
+    for j, pk_ in enumerate(peaks):
+        hit = (ob_front & ~visible if pk_[3] == "nothing_out" else visible) & (np.abs(rr - pk_[0]) <= tol)
+        paint[hit & (paint < 0)] = j
+        painted.append(int(hit.sum()))
+    imgp = iso.render(X3, base[keep3])
+    sel = keep3 & (paint >= 0)
+    if sel.any():
+        colp = np.array([LCOL.get(peaks[j][3], (90, 90, 90)) for j in paint[sel]], np.uint8)
+        top = iso.render(np.c_[xb, zb, hh][sel], colp, splat=3)
+        mk = (top != 255).any(2)
+        imgp[mk] = top[mk]
+    P.save_png(f"{name}_isop", imgp)
+    P.save_json(f"{name}_dados", dict(painted_points=painted,
         rec=rec.key, t_rel=tt - rd.t[0], keyframe=i, window=k, window_len=int(len(w["idx"])), n_points=int(len(Q)), bev=BEV, side=SIDE,
         h_max=H_MAX, slice_m=SLICE, iso=iso_overlay, cam_h=cam_h, pitch_deg=pitch, profile=np.c_[rng[use], L[use]], peaks=peaks,
         truth_arc_m=float(row.arc_r), nearest_obstacle=nearest, floor_in_beam_m=float(row.arc_floor_r), hfov=G.HFOV_HALF_DEG,

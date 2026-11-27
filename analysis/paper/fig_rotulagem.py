@@ -50,11 +50,11 @@ def first_surfaces(tm, take, tt, cone):
 
 def raster(na, surf, cls):
     import matplotlib
-    blue = matplotlib.colormaps["Blues_r"]; grey = matplotlib.colormaps["Greys_r"]
+    blue = matplotlib.colormaps["Blues_r"]; grey = matplotlib.colormaps["Oranges_r"]   # floor = orange (thesis palette)
     x = np.clip((surf - 0.3) / (4.1 - 0.3), 0, 1)
     img = np.ones((na, na, 3))
     img[cls == 2] = blue(0.05 + 0.75 * x[cls == 2])[:, :3]
-    img[cls == 1] = grey(0.45 + 0.45 * x[cls == 1])[:, :3]
+    img[cls == 1] = grey(0.25 + 0.6 * x[cls == 1])[:, :3]
     img = img[::-1]                                     # row 0 = top = +cone elevation
     img = np.repeat(np.repeat(img, PX, 0), PX, 1)
     return (img * 255).astype(np.uint8)

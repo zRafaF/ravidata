@@ -7,7 +7,7 @@
     360,
     360
    ],
-   "frame_at_video_s": 51.0,
+   "frame_at_video_s": 67.0,
    "kind": "static",
    "place": "closed",
    "recordings": 5,
@@ -41,7 +41,7 @@
     360,
     360
    ],
-   "frame_at_video_s": 243.0,
+   "frame_at_video_s": 371.0,
    "kind": "static",
    "place": "closed",
    "recordings": 9,
@@ -82,7 +82,7 @@
     360,
     360
    ],
-   "frame_at_video_s": 116.0,
+   "frame_at_video_s": 295.0,
    "kind": "static",
    "place": "closed",
    "recordings": 9,
@@ -123,7 +123,7 @@
     360,
     360
    ],
-   "frame_at_video_s": 95.0,
+   "frame_at_video_s": 5.0,
    "kind": "carried",
    "place": "closed",
    "recordings": 3,

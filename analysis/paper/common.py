@@ -55,6 +55,23 @@ def _publish(p: Path):
         shutil.copyfile(p, Path(d) / p.name)
 
 
+def on_time_grid(t_rel, x, dt=None, hold=2.5, fill=0.0):
+    """Rows x (n, ...) of frames at times t_rel (s, increasing) -> the same on a uniform time grid 0, dt, 2 dt, ...
+    (dt = median frame period). Range-time images must be drawn this way: the radar loses ~10 % of the frames in the
+    2D configurations, so one image column per frame drifts up to ~0.5 s against the time axis (and against overlays
+    drawn at the frames' real times). Each column takes the nearest frame; columns farther than hold*dt/2 from any
+    frame (a gap) get `fill`."""
+    t_rel = np.asarray(t_rel, float)
+    dt = float(dt or np.median(np.diff(t_rel)))
+    grid = np.arange(0.0, t_rel[-1] + dt / 2, dt)
+    j = np.clip(np.searchsorted(t_rel, grid), 1, len(t_rel) - 1)
+    j = np.where(np.abs(t_rel[j - 1] - grid) <= np.abs(t_rel[j] - grid), j - 1, j)
+    out = np.asarray(x)[j].astype(float)
+    gap = np.abs(t_rel[j] - grid) > hold * dt / 2
+    out[gap] = fill
+    return grid, out
+
+
 def db_over_median(P, lo=3.0, hi=30.0, sl=slice(8, 110)):
     """Power (n, B) -> 0..1: dB over the frame's median, clipped to lo..hi."""
     L = 10 * np.log10(np.maximum(P, 1e-15))

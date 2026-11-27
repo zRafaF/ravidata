@@ -72,6 +72,7 @@ def run(rec_key=None, start=None, dur=None):
     w = (t >= t0) & (t < t0 + DUR)
     keep = (rng >= 0.2) & (rng <= RMAX)
     A = P.db_over_median(Pm[w], lo=3, hi=25)[:, keep]
+    _, A = P.on_time_grid(t[w] - t0, A)                            # uniform time columns (lost frames)
     P.save_png("fe_raster", P.to_rgb(np.repeat(np.flipud(A.T), 2, axis=1)))
     # radar on its own: strongest moving bin per frame, its azimuth from the RX2-RX1 phase (calibrated)
     cal = R.angle_calib()["az"]

@@ -21,6 +21,11 @@ def figs():
         ("fig_estatico", S.args("parado", pk)),
         ("fig_validacao", {}),
         ("fig_quadro", S.args("quadro", pk)),
+        ("fig_quadro", S.args("cfar", pk)),       # Fig. 2.6's frame (fcf_*), chosen apart from Fig. 5.4's
+        # Map views of Fig. 4.4 (fqv1, indoor, inside the visao window) and Fig. 1.1 (fqo2, outdoor, inside the
+        # cascata_externa window), chosen by the author 2026-11-27 so that the three map figures do not repeat one frame.
+        ("fig_quadro", dict(take="indoor_course", rec_i=2, t_rel=71.0, name="ci710")),
+        ("fig_quadro", dict(take="outdoor_course", rec_i=2, t_rel=29.0, name="co290")),
         ("fig_cascata", S.args("cascata_interna", pk)),
         ("fig_cascata", S.args("cascata_externa", pk)),
         ("fig_cascata", S.args("visao", pk)),                # the overview figure's range-time panel

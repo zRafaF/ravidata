@@ -1,6 +1,6 @@
 """Offline evaluation: replay recordings through detectors and compute comparison metrics.
 
-Used by ``ravidata compare`` (table for agents/owner) and ``ravidata ab`` (blind A/B review GUI).
+Used by ``ravidata compare`` (summary table) and ``ravidata ab`` (blind A/B review GUI).
 
 Without ground truth the metrics are **proxies** and must be read as such:
 

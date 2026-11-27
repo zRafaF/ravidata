@@ -24,13 +24,17 @@ PICKS = Path(os.environ.get("TCC_PICKS", Path(__file__).with_name("picks.json"))
 # name, figure(s) it decides, kind, which takes / recordings, default
 SLOTS = {
     "quadro": dict(
-        title="One radar frame (moving)", figures=["5-4_quadro_interno", "2-6_cfar", "4-4_visao_geral", "1-1_o_trabalho"],
+        title="One radar frame (moving)", figures=["5-4_quadro_interno", "4-4_visao_geral"],
         kind="frame", takes=C.CARRIED, only2d=False,
-        hint="Fig. 5.4, and the instant of Figs. 4.4 / 1.1 and the profile of Fig. 2.6: clear returns, the nearest "
-             "obstacle visible in the camera, the floor in the beam.",
+        hint="Fig. 5.4, and the instant of Figs. 4.4 / 1.1: clear returns, the nearest obstacle visible in the camera, "
+             "the floor in the beam.",
+        default=dict(rec="indoor_course/01_D1_tcc-1d-40mm", t=30.0)),
+    "cfar": dict(
+        title="CFAR example frame", figures=["2-6_cfar"], kind="frame", takes=C.CARRIED, only2d=False,
+        hint="Fig. 2.6b: one real power profile with the CA-CFAR threshold; clear peaks over a flat noise floor.",
         default=dict(rec="indoor_course/01_D1_tcc-1d-40mm", t=30.0)),
     "visao": dict(
-        title="Overview window (20 s)", figures=["4-4_visao_geral", "1-1_o_trabalho"], kind="window", dur=20.0,
+        title="Overview window (20 s)", figures=["4-4_visao_geral"], kind="window", dur=20.0,
         takes=C.CARRIED, only2d=False,
         hint="Range-time panel of Figs. 4.4 and 1.1; should contain the 'quadro' instant (dashed line).",
         default=dict(rec="indoor_course/01_D1_tcc-1d-40mm", start=20.0, dur=20.0)),
@@ -40,12 +44,12 @@ SLOTS = {
              "map of another instant.",
         default=dict(rec="outdoor_course/01_D2_tcc-1d-40mm", f=2753)),
     "cascata_interna": dict(
-        title="Indoor walk (20 s)", figures=["5-5_cascata_interna", "1-1_o_trabalho"], kind="window", dur=20.0,
+        title="Indoor walk (20 s)", figures=["5-5_cascatas"], kind="window", dur=20.0,
         takes=["indoor_course"], only2d=True,
         hint="Fig. 5.5 (and the 'moving' panel of Fig. 1.1): walking (speed > 0), obstacles coming closer.",
         default=dict(rec="indoor_course/03_D1_tcc-2d-40mm", start=10.0, dur=20.0)),
     "cascata_externa": dict(
-        title="Outdoor walk (20 s)", figures=["5-6_cascata_externa"], kind="window", dur=20.0,
+        title="Outdoor walk (20 s)", figures=["5-5_cascatas"], kind="window", dur=20.0,
         takes=["outdoor_course"], only2d=True,
         hint="Fig. 5.6: walking, with the nearest obstacle and the strongest reflectors visible.",
         default=dict(rec="outdoor_course/03_D2_tcc-2d-40mm", start=20.0, dur=20.0)),
@@ -115,9 +119,9 @@ def args(slot: str, picks: dict | None = None) -> dict:
     if slot == "dados":
         return dict(frame_at={t: float(pk[t]) for t in C.TAKES if t in pk})
     take, i, rec = _rec(pk["rec"])
-    if slot in ("quadro",):
+    if slot in ("quadro", "cfar"):
         f, t = _frame_t(pk, rec)
-        return dict(take=take, rec_i=i, t_rel=t)
+        return dict(take=take, rec_i=i, t_rel=t, name="fq" if slot == "quadro" else "fcf")
     if slot == "rotulagem":
         f, t = _frame_t(pk, rec)
         return dict(take=take, rec_i=i, frame=f)

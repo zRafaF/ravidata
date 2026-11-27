@@ -18,6 +18,7 @@ from pathlib import Path
 
 EXPORTERS = {          # slot -> exporters it re-runs (module, which slot gives its arguments or None)
     "quadro": [("fig_quadro", "quadro"), ("fig_hero", None)],
+    "cfar": [("fig_quadro", "cfar")],
     "visao": [("fig_cascata", "visao")],
     "rotulagem": [("fig_rotulagem", "rotulagem")],
     "cascata_interna": [("fig_cascata", "cascata_interna")],
