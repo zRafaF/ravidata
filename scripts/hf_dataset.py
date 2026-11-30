@@ -647,7 +647,9 @@ size_categories:
 
 60 GHz FMCW radar, phone video and IMU, recorded together. Licence: **CC BY-NC 4.0** (attribution, no commercial
 use). Tools to record, align and analyse it: <https://github.com/zRafaF/ravidata> (`make data` downloads
-this dataset; `make pod` makes the maps on a GPU).
+this dataset; `make pod` makes the maps on a GPU). Thesis that uses it: *Ground truth na resolução do radar:
+reconstrução 3D feed-forward para ondas milimétricas de baixo custo em movimento* (UTFPR, 2026), source and PDF in
+<https://github.com/zRafaF/tcc1>.
 
 Recordings of a **Possumic RS6130 60 GHz FMCW radar** (MRS6130-P1812 board, 1 TX / 3 RX) next to a **phone camera**
 (Samsung SM-S936W, 1440 × 1440, 30 fps, Log profile) and the **phone's IMU** (Sensor Logger, 100 Hz), for research on
@@ -656,8 +658,8 @@ outdoors.
 
 - Radar still: an empty scene, then placed objects, then a person walking (tags 0 chest, 1 back) and a broom (tags 20, 21, 50, 51) swept
   through the field of view, two backgrounds; a pilot with three chairs.
-- Radar + phone carried along an indoor and an outdoor course with AprilTags on the floor (10, 12,
-  17) as metric checkpoints.
+- Radar + phone carried along an indoor and an outdoor course with AprilTags on the floor (IDs 10, 12 and 17) as
+  metric checkpoints.
 - Every scene is recorded with three radar configurations, one after the other, filmed by one continuous video.
 
 ## Takes
@@ -783,6 +785,19 @@ the beep onsets in the published sound match the originals within a few ms.
 `hf download DoninhaD/ravidata --repo-type dataset --revision v1.0` gets the dataset as it was before v1.1 (the
 inputs of the code repository's `results/analysis-v1`, apart from `fused/` and `static-depth-v1`, which were made
 locally then).
+
+## Citation
+
+```bibtex
+@thesis{{meneses2026groundtruth,
+  author      = {{Meneses, Rafael Farias}},
+  title       = {{Ground truth na resolução do radar: reconstrução {{3D}} feed-forward para ondas milimétricas de baixo custo em movimento}},
+  type        = {{Trabalho de Conclusão de Curso (Bacharelado em Engenharia de Computação)}},
+  institution = {{Universidade Tecnológica Federal do Paraná}},
+  address     = {{Toledo}},
+  year        = {{2026}}
+}}
+```
 
 ## Loading
 
