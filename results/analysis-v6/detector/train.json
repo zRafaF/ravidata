@@ -1,0 +1,11 @@
+{
+ "schemes": [
+  "pass",
+  "env"
+ ],
+ "epochs": 25,
+ "seed": 0,
+ "k_frames": 8,
+ "cone": 45,
+ "tol_bins": 2
+}

@@ -3,7 +3,7 @@
 # Code: https://github.com/zRafaF/ravidata   Data: https://huggingface.co/datasets/DoninhaD/ravidata
 .PHONY: analysis-tail help install test rec rec-sim align pack calib targets data data-all data-analysis dataset dataset-upload hf-status hf-patch hf-release \
         maps fuse static-depth static-depth-refit viz analysis analysis-quick analysis-from-truth analysis-v5 analysis-v5-plan analysis-v5-summary analysis-v6 analysis-v6-plan analysis-v6-summary paper-figures figure-picker plots an-tags an-extrinsic an-truth \
-        an-sensor an-eval an-opt an-eval-tuned an-floor an-ablation story report play pod pod-test pod-status pod-watch pod-setup pod-data pod-frames pod-check pod-run pod-upload pod-stop pod-clean
+        an-sensor an-eval an-opt an-eval-tuned an-floor an-ablation story report play  radar-scale detector detector-data detector-train detector-validate pod pod-test pod-status pod-watch pod-setup pod-data pod-frames pod-check pod-run pod-upload pod-stop pod-clean
 
 HF_REPO ?= DoninhaD/ravidata
 TAKES   ?= indoor_course outdoor_course
@@ -70,6 +70,16 @@ help:
 	@echo "                        results/analysis-v4-quick: run this first after any change"
 	@echo "  make analysis         every step, full data, in order (hours: see docs/analysis.md);"
 	@echo "                        FROM=truth starts there (the steps before it already done)"
+	@echo "  make radar-scale      analysis-v7 (final): the radar as a ruler for the 3D map, indoor walk. Votes on the"
+	@echo "                        strongest peak (R0), on consistent tracks (R1) and on large planes found by RANSAC (P1,"
+	@echo "                        the proposed method) choose the metric scale of every Pi3X, VGGT, MapAnything and DA3"
+	@echo "                        window without tags; the AprilTags only judge. Also the still-radar Bland-Altman and a"
+	@echo "                        before/after figure -> results/analysis-v7/radar_scale/ (RADAR_SCALE.md, summary.json,"
+	@echo "                        figures). CPU, ~30-60 min, progress bars. RS_ARGS='--models pi3x' for one network,"
+	@echo "                        '--report-only' to redo the report and figures from the cache"
+	@echo "  make detector         learned obstacle detector trained with the phone-made labels: detector-data (export"
+	@echo "                        profiles + labels + baselines), detector-train (1D CNN, torch, CPU, ~5-10 min),"
+	@echo "                        detector-validate (scores as in the thesis) -> results/analysis-v6/detector/DETECTOR.md"
 	@echo "  make an-tags an-extrinsic an-truth an-sensor an-eval an-ablation an-opt an-eval-tuned an-floor"
 	@echo "                        one step (QUICK=1 for its quick version)"
 	@echo "  make analysis-from-truth   (after a change to the maps / ground truth) truth and every later step into"
@@ -259,6 +269,23 @@ analysis-v5:
 	uv run --group analysis python -m analysis.v5 run $(V5_PARTS) --trials $(TRIALS) --workers $(WORKERS)
 analysis-v5-summary:
 	uv run --group analysis python -m analysis.v5 summary
+
+# analysis-v7: the radar as a ruler for the camera's 3D map (analysis/radar_scale.py). Needs make data-analysis and
+# results/analysis-v4 (map_scale: the AprilTag sightings that judge the result).
+RS_ARGS ?=
+radar-scale:
+	uv run --group analysis python -m analysis.radar_scale $(RS_ARGS)
+
+# Learned obstacle detector (analysis/detector.py): the analysis-v6 labels train a small 1D CNN that answers "how far
+# is the nearest obstacle?" from the last range profiles; scored like the classical detectors, next to them.
+DET_EPOCHS ?= 25
+detector: detector-data detector-train detector-validate
+detector-data:                          # needs make data-analysis and results/analysis-v6/profiles
+	uv run --group analysis python -m analysis.detector export
+detector-train:                         # torch (CPU); two cross-validation schemes, ~5-10 min in all
+	uv run --group detector python -m analysis.detector train --epochs $(DET_EPOCHS)
+detector-validate:
+	uv run --group analysis python -m analysis.detector validate
 
 # analysis-v6: what each radar return is (analysis/v6.py, analysis/labels.py). Reads results/analysis-v4 only; writes
 # only new folders results/analysis-v6/<part> and refuses to reuse a folder it did not finish (never overwrites).

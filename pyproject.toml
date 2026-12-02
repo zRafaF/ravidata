@@ -45,6 +45,9 @@ analysis = [                            # analysis/ (radar analyses, optimisatio
     "matplotlib>=3.8",
     "tqdm>=4.66",                         # progress bars
 ]
+detector = [                            # analysis/detector.py train (learned obstacle detector, CPU is enough)
+    "torch>=2.4",
+]
 depth = [                               # scripts/static_depth.py (monocular depth on the CPU)
     "torch>=2.4",
     "torchvision>=0.19",                  # Depth Pro's image processor needs it

@@ -12,6 +12,7 @@ Steps, in the order `all` runs them (each writes tables under results/analysis-v
   opt         F3-F4 multi-objective tuning + generalisation folds       -> opt_trials_*, opt_results_*, opt_best_params_*.json
   eval-tuned       every family with the tuned settings                 -> eval_*_tuned
   floor            where the early alarms come from (floor in beam, phantom) -> floor_margin, floor_pitch, phantom
+  flatness         floor flatness of the carried-take maps (bound on invented relief) -> flatness.json
   plots            figures from the tables only                         -> figures/*.png
   story            explanatory figures (truth, range-time maps)         -> figures/story/*.png
 """
@@ -24,7 +25,7 @@ import time
 
 from . import common as C
 
-STEPS = ["tags", "extrinsic", "truth", "sensor", "eval", "ablation", "opt", "eval-tuned", "floor", "plots",
+STEPS = ["tags", "extrinsic", "truth", "sensor", "eval", "ablation", "opt", "eval-tuned", "floor", "flatness", "plots",
          "story", "report"]
 ALL = list(STEPS)
 
@@ -112,6 +113,9 @@ def main(argv=None):
         elif st == "floor":
             from . import floor
             floor.run(n_max=40 if a.quick else 200)
+        elif st == "flatness":
+            from . import flatness
+            flatness.run()
         elif st == "plots":
             from . import plots
             plots.run(a.only, a.pdf, all_figs=a.all_figs)
