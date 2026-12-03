@@ -28,6 +28,7 @@ HOLLOW = dict(marker="o", ls="none", mfc="w", mec=NET, mew=1.5)
 L_NET, L_RAD, L_REF = "rede sozinha", "escala do radar (P1G)", "escala das tags (ground truth)"
 pt = F._pt
 SNR_CMAP = "cividis"
+HATCH = None             # style hook: hatch of shaded areas, so they survive a grey print
 LANE: dict = {}          # style hook: edge colours of the boxes of figure 1 and of the flow chart (cam, radar, tags, fill)
 CACHE = OUT              # the slow caches stay here whatever the output folder of a style run is
 
@@ -201,8 +202,12 @@ def f20(W):
     # B: every window as a dot, mean as a bar
     fig, ax = plt.subplots(figsize=(7.6, 3.4))
     rng = np.random.default_rng(0)
+    MK = {"rede sozinha": ("o", "w"), "R0: eco mais forte": ("^", "0.7"), "R1: superfície mais próxima": ("s", "0.7"),
+          "P1: planos, por janela": ("D", SKY), "P1G: votação global": ("o", RAD)}
     for yi, (lab, e, col) in enumerate(stats[::-1]):
-        ax.scatter(e, yi + rng.uniform(-0.15, 0.15, len(e)), s=22, color=col, edgecolor="0.25", lw=0.5, zorder=3)
+        mk, fc = MK.get(lab, ("o", col))
+        ax.scatter(e, yi + rng.uniform(-0.15, 0.15, len(e)), s=26, marker=mk, color=fc, edgecolor="0.15", lw=0.7,
+                   zorder=3)
         ax.plot([e.mean()] * 2, [yi - 0.32, yi + 0.32], color="k", lw=2.2, zorder=4)
         ax.text(41.5, yi, f"média {pt(e.mean(), 1)} %\n{len(e)}/{n} janelas", va="center", fontsize=7.5)
     ax.set(yticks=range(len(stats)), yticklabels=[l for l, _, _ in stats[::-1]], xlim=(0, 41),
@@ -303,7 +308,9 @@ def f21(S):
     # D: ECDF with the gain shaded, median and P90 marked
     fig, ax = plt.subplots(figsize=(6.4, 3.6))
     yN, yR = cdf(E["err_cm_rede"]), cdf(E["err_cm_P1G"])
-    ax.fill_between(x, yN, yR, where=yR >= yN, color=RAD, alpha=0.18, lw=0)
+    ax.fill_between(x, yN, yR, where=yR >= yN, color=RAD, alpha=0.12, lw=0)
+    if HATCH:
+        ax.fill_between(x, yN, yR, where=yR >= yN, facecolor="none", edgecolor=RAD, alpha=0.35, hatch=HATCH, lw=0)
     for c, lab, kw in ser:
         ax.plot(x, cdf(E[c]), label=lab, **kw)
         for p, mk in ((50, "o"), (90, "s")):
@@ -1043,7 +1050,7 @@ def maps_final(ws=None):
         r = R[k]
         axs[0, j].imshow(r["kf"]); axs[0, j].axis("off"); axs[0, j].set_title(f"({l}) janela {k}", fontsize=9)
         _iso_ax(axs[1, j], r, f"radar ×{pt(r['s'], 3)}" + (f", tags ×{pt(r['s_tag'], 3)}" if r["judged"]
-                                                           else ", sem tags suficientes"))
+                                                           else ", sem tags suficientes"), bar=False)
     fig.tight_layout(); _save(fig, "fmap_final")
 
 
@@ -1280,4 +1287,4 @@ def sheets(names=("atual", "sobrio", "mono", "terroso"), extra=None):
 if __name__ == "__main__":
     {"stats": stats, "maps-prep": maps_prep, "maps": maps, "hero-prep": hero_prep, "hero": hero,
      "hero-final": hero_final, "maps-final": maps_final, "maps-cand": maps_cand, "maps-cand-grid": maps_cand_grid,
-     "final": final, "metodo": metodo, "estilos": estilos, "sheets": sheets}[sys.argv[1] if len(sys.argv) > 1 else "stats"]()
+     "final": final, "metodo": metodo, "estilos": estilos, "sheets": sheets}[sys.argv[1] if len(sys.argv) > 1 else "stats"](*([tuple(sys.argv[2:])] if len(sys.argv) > 2 else []))
