@@ -8,6 +8,11 @@ worst outdoor window further in the network's own wrong direction); the outdoor 
 face the radar, and P1 did not improve on the network there). The report also gives the still-radar Bland-Altman
 agreement with the tags and a before / after figure of one window (render_ajuste_janela<k>.png / .pdf).
 
+v4 (report only, same cache, no parameter changed): P1G, a single plane vote for the whole walk through the pose graph
+of the fused map (below), Pi3X as the main result and the other networks as a check, and more figures: the error of
+every window (erro_por_janela_pi3x), how the scale is chosen (como_funciona_janela<k>: planes, one radar frame, the
+window's vote, the walk's vote) and the before / after figure for every window the plane vote decided.
+
 A feed-forward reconstruction gives each map window a shape but only an approximate size (Pi3X: roughly metres;
 VGGT: arbitrary units). The radar measures distance (still radar vs AprilTags: 3.6 cm) and radial speed, but not
 direction. Here the radar alone chooses the size of each window; the AprilTags are used only to judge the result.
@@ -30,6 +35,10 @@ any change should be judged on the outdoor walk only, the indoor walk being the 
                                 the beam and on the plane itself: a flat surface facing the radar is the strongest,
                                 specular echo, from its perpendicular foot. The floor's foot lies straight down, out of
                                 the tilted beam, so the floor does not vote here.
+  P1G single vote of the walk.  The fused map's pose graph (loop closures and joins between windows, geometry only, no
+                                tag) gives each window's size relative to the others (window_s); window k's metric
+                                scale is g x window_s[k]. Every window's P1 votes are moved to that common g and summed,
+                                and g is decided as before: windows facing a good wall lend their evidence to the rest.
   D   Doppler (speedometer).    Correspondence-free: in the 2D configurations the fastest approaching static echo
                                 gives the walking speed (m/s) times cos of the angle to the surface most aligned with
                                 the motion; the map gives the camera speed (units/s) and that cosine (from its own
@@ -432,15 +441,58 @@ def estimate(res, s_net):
     hP, _ = track_votes(covsP)
     out["planes"] = res.get("planes", np.nan)
     out["s_P1"], out["ok_P1"], out["ratio_P1"] = decide(hP)
+    HIST[(res["model"], res["take"], int(res["k"]))] = dict(P1=hP, R1=h1, R0=h0)
     return out
 
 
-METHODS = ("R0", "R1", "P1")
+HIST: dict = {}        # (model, take, window) -> vote histograms of the window (for the global vote and the figures)
+GLOBAL: dict = {}      # (model, take) -> the global vote
+
+
+def _shift(h, n):
+    out = np.zeros_like(h)
+    if n >= 0:
+        out[n:] = h[:len(h) - n]
+    else:
+        out[:n] = h[-n:]
+    return out
+
+
+def global_vote(W, tms):
+    """P1G: one vote for the whole walk. The pose graph of the fused map (loop closures + joins between windows,
+    geometry only, no tag) gives each window's size relative to the others (window_s); the metric scale of window k
+    is g x window_s[k]. Every window's plane votes are moved to that common g and summed, so windows with a good wall
+    lend their evidence to the ones without one. Sets s_P1G / ok_P1G for every window of the walk."""
+    W = W.copy()
+    W["s_P1G"], W["ok_P1G"], W["ratio_P1G"] = np.nan, False, np.nan
+    for (m, t), g_ in W.groupby(["model", "take"]):
+        tm = tms.get((m, t))
+        fz = tm.fused if tm is not None else None
+        if fz is None or "window_s" not in fz or len(fz["window_s"]) != len(tm.wfiles):
+            continue
+        ws = np.asarray(fz["window_s"], float)
+        Hg = np.zeros(NBIN)
+        for k in g_.window:
+            h = HIST.get((m, t, int(k)))
+            if h is not None:
+                Hg += _shift(h["P1"], -int(round(np.log(ws[int(k)]) / DL)))
+        g, okg, ratio = decide(Hg)
+        GLOBAL[(m, t)] = dict(H=Hg, g=g, ok=okg, ratio=ratio, ws=ws)
+        sel = g_.index
+        W.loc[sel, "s_P1G"] = g * ws[W.loc[sel, "window"].astype(int).to_numpy()]
+        W.loc[sel, "ok_P1G"] = okg
+        W.loc[sel, "ratio_P1G"] = ratio
+    W["ok_P1G"] = W["ok_P1G"].astype(bool)
+    return W
+
+
+METHODS = ("R0", "R1", "P1", "P1G")
 METRIC_MODELS = {"pi3x", "mapanything", "da3"}       # their raw output is roughly in metres; VGGT's is not
 NAMES = {"R0": "votação, pico mais forte", "R1": "votação, trilhas consistentes", "D": "Doppler (velocímetro)",
          "D>R1": "Doppler escolhe, votação afina", "R1&D": "consenso votação + Doppler",
          "R1|net": "votação como corretor fino da rede", "P1": "votação nos planos grandes (RANSAC), trilhas",
-         "D>P1": "Doppler escolhe, planos afinam"}
+         "D>P1": "Doppler escolhe, planos afinam",
+         "P1G": "planos, voto único do percurso pelo grafo de poses"}
 
 
 # ------------------------------------------------------------------------------------------------------- judgement
@@ -561,46 +613,219 @@ def bland_altman():
     return c.assign(diff=d, mean=m), out
 
 
-def render(W, S, tags, tms):
-    """One map window before and after the radar: the Pi3X window whose own scale is furthest from the tags among the
-    windows the plane vote (P1) decided. (a) keyframe image with the tags; (b, c) top view of that keyframe's points in
-    the camera frame at the network's scale and at the radar's scale, with the tags where the printed size puts them
-    (PnP) and where the map puts them; (d) radar range-time power over the window with the range of the large planes
-    predicted by the map at both scales."""
+BLUE, ORANGE, GREEN, GREY = "#0072B2", "#E69F00", "#009E73", "0.55"
+
+
+def _pt(x, nd=1):
+    return f"{x:.{nd}f}".replace(".", ",")
+
+
+def _radar_frames(take, t0, t1):
+    """Radar power (dB over the frame median, per range bin) of the recording that covers [t0, t1] best."""
+    from .radar import features
+    best = None
+    for rec in C.recordings(take):
+        F = features(rec)
+        sel = (F.t >= t0) & (F.t <= t1)
+        if best is None or sel.sum() > best[1].sum():
+            best = (F, sel)
+    F, sel = best
+    X_db = 10 * np.log10(np.maximum(F.P[sel], 1e-30) / np.maximum(F.noise[sel, None], 1e-30))
+    return F.t[sel], np.asarray(F.r), X_db
+
+
+def error_bars(gp):
+    """Scale error of every judged Pi3X window: the network alone, the plane vote of the window (P1, only where it
+    decided) and the walk's single vote (P1G)."""
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
-    from .radar import features
-    cand = W[(W.model == "pi3x") & W["take"].eq("indoor_course") & W.ok_P1 & W.judged]
-    if cand.empty or ("pi3x", "indoor_course") not in tms:
-        return None
-    w = cand.loc[cand.err_net.abs().idxmax()]
-    k, s_rad = int(w.window), float(w.s_P1)
+    g = gp.sort_values("window")
+    x = np.arange(len(g)); wd = 0.27
+    fig, ax = plt.subplots(figsize=(9, 3.6))
+    ax.bar(x - wd, g.err_net, wd, color=GREY, label="Pi3X sem ajuste")
+    p1 = g.err_P1.to_numpy()
+    ax.bar(x, np.nan_to_num(p1), wd, color=BLUE, label="radar, voto da janela (P1)")
+    for xi, v in zip(x, p1):
+        if not np.isfinite(v):
+            ax.text(xi, 0.3, "absteve", rotation=90, ha="center", va="bottom", fontsize=7, color=BLUE)
+    if "err_P1G" in g and np.isfinite(g.err_P1G).any():
+        ax.bar(x + wd, g.err_P1G, wd, color=ORANGE, label="radar, voto único do percurso (P1G)")
+    ax.axhline(0, color="k", lw=0.8)
+    ax.set(xticks=x, xticklabels=[str(int(k)) for k in g.window], xlabel="janela do mapa",
+           ylabel="erro de escala contra as tags (%)")
+    ax.yaxis.set_major_locator(matplotlib.ticker.MultipleLocator(2))
+    ax.yaxis.set_major_formatter(matplotlib.ticker.FuncFormatter(lambda v, _: f"{v:+.0f}" if v else "0"))
+    ax.legend(fontsize=8, ncol=3, loc="upper center", bbox_to_anchor=(0.5, 1.16), frameon=False)
+    ax.grid(axis="y", lw=0.4, alpha=0.5)
+    fig.tight_layout()
+    for ext in ("png", "pdf"):
+        fig.savefig(OUT / f"erro_por_janela_pi3x.{ext}", dpi=170)
+    plt.close(fig)
+
+
+def explain(W, tms, k):
+    """How the radar picks the scale, on window k of the Pi3X indoor walk. (a) top view of the window's map with its
+    large planes (RANSAC) and the camera path; (b) one radar frame: the power over range, with the perpendicular
+    distance of the planes in the beam at the network's scale and at the radar's scale; (c) the window's vote
+    histogram (P1) over the scale; (d) the walk's single vote (P1G): every window's votes moved to the common scale
+    of the fused pose graph and summed."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    tm = tms[("pi3x", "indoor_course")]
+    w = W[(W.model == "pi3x") & (W["take"] == "indoor_course") & (W.window == k)].iloc[0]
+    P, tk, t_w, c2w, pl = window_unit(tm, "indoor_course", k)
+    planes = window_planes(P)
+    poses = _Poses(t_w, c2w)
+    n_up = pl[0] / np.linalg.norm(pl[0])
+    e1 = np.cross(n_up, [1.0, 0, 0] if abs(n_up[0]) < 0.9 else [0, 1.0, 0]); e1 /= np.linalg.norm(e1)
+    e2 = np.cross(n_up, e1)
+    fig = plt.figure(figsize=(13, 8))
+    gs = fig.add_gridspec(2, 2, width_ratios=[1, 1.35])
+    # (a) map and planes
+    a0 = fig.add_subplot(gs[0, 0])
+    rng = np.random.default_rng(0)
+    Q = P[rng.choice(len(P), min(len(P), 40000), replace=False)]
+    lab = np.full(len(Q), -1)
+    for j, (n_, d_, tree, near) in enumerate(planes):
+        on = (np.abs(Q @ n_ + d_) < near / 4) & (tree.query(Q)[0] < near) & (lab < 0)
+        lab[on] = j
+    cols = plt.get_cmap("tab10")
+    a0.scatter(Q[lab < 0] @ e1, Q[lab < 0] @ e2, s=0.2, c="0.85", rasterized=True)
+    vert = [abs(pl_[0] @ n_up) < 0.5 for pl_ in planes]
+    for j in range(len(planes)):                            # horizontal planes first (muted), walls on top
+        if not vert[j]:
+            q = Q[lab == j]
+            a0.scatter(q @ e1, q @ e2, s=0.2, color="0.7", rasterized=True,
+                       label="planos horizontais (piso, mesas, teto)" if j == min(
+                           [i for i in range(len(planes)) if not vert[i]]) else None)
+    nw = 0
+    for j in range(len(planes)):
+        if vert[j]:
+            q = Q[lab == j]
+            a0.scatter(q @ e1, q @ e2, s=0.6, color=cols(nw % 10), rasterized=True, label=f"parede {nw + 1}")
+            nw += 1
+    cp = c2w[:, :3, 3]
+    c0, c1 = np.median(cp @ e1), np.median(cp @ e2)
+    a0.set_xlim(c0 - 5, c0 + 5); a0.set_ylim(c1 - 5, c1 + 5)
+    a0.plot(cp @ e1, cp @ e2, "k-", lw=1.2)
+    a0.plot(*(cp[0] @ e1, cp[0] @ e2), "k^", ms=7)
+    a0.set(aspect="equal", xlabel="unidades da rede (≈ m)", ylabel="unidades da rede (≈ m)")
+    a0.set_title(f"(a) janela {k} vista de cima: planos grandes\n(RANSAC) e trajeto da câmera (▲ início)", fontsize=10)
+    a0.legend(fontsize=6.5, markerscale=12, loc="best")
+    # (b) one radar frame
+    a1 = fig.add_subplot(gs[0, 1])
+    tt, rr, X_db = _radar_frames("indoor_course", float(t_w.min()), float(t_w.max()))
+    s_rad = float(w.s_P1) if w.ok_P1 else float(w.s_P1G)
+    best = None
+    for j in range(0, len(tt), 4):
+        sc = scene_at(P, tk, poses, pl, float(tt[j]), planes)
+        if sc is None or not len(sc["EP"]):
+            continue
+        vals = [np.interp(e * s_rad, rr, X_db[j]) for e in sc["EP"] if 0.5 < e * s_rad < 4.0]
+        if not vals:
+            continue
+        val = max(vals)
+        if best is None or val > best[0]:
+            best = (val, j, sc["EP"])
+    if best is not None:
+        _, j, EP = best
+        a1.plot(rr, X_db[j], color="k", lw=1)
+        a1.axhline(THR_DB, color="0.5", ls=":", lw=0.8)
+        a1.text(4.05, THR_DB + 0.5, "limiar dos ecos fortes", ha="right", fontsize=7, color="0.4")
+        for i_, e in enumerate(EP):
+            a1.axvline(e, color=BLUE, ls="--", lw=1.4, label="plano, escala da rede" if i_ == 0 else None)
+            a1.axvline(e * s_rad, color=ORANGE, lw=1.6, label="plano, escala do radar" if i_ == 0 else None)
+            a1.annotate("", xy=(e * s_rad, 27), xytext=(e, 27),
+                        arrowprops=dict(arrowstyle="->", color="0.3", lw=1))
+        a1.set(xlim=(0.3, 4.1), ylim=(-5, 30), xlabel="distância (m)", ylabel="dB sobre a mediana do quadro")
+        a1.legend(fontsize=8, loc="upper right")
+        a1.set_title(f"(b) um quadro do radar (t = {_pt(tt[j] - tt[0])} s na janela): a distância do plano no mapa,\n"
+                     f"multiplicada pela escala ×{_pt(s_rad, 3)}, cai sobre o eco forte", fontsize=10)
+    # (c) window vote / (d) global vote
+    sc_ax = np.exp(LOG_LO + (np.arange(NBIN) + 0.5) * DL)
+    h = HIST.get(("pi3x", "indoor_course", int(k)))
+    a2 = fig.add_subplot(gs[1, 0])
+    if h is not None:
+        a2.fill_between(sc_ax, _smooth(h["P1"]), color=BLUE, alpha=0.35, lw=0)
+        a2.plot(sc_ax, _smooth(h["P1"]), color=BLUE, lw=1)
+    for x_, c_, l_ in ((1.0, GREY, "rede (×1)"), (w.s_tag, GREEN, f"tags (juiz) ×{_pt(w.s_tag, 3)}"),
+                       (w.s_P1, ORANGE, f"radar P1 ×{_pt(w.s_P1, 3)}" + ("" if w.ok_P1 else " (absteve)"))):
+        if np.isfinite(x_):
+            a2.axvline(x_, color=c_, lw=1.6, ls="-" if c_ != GREY else "--", label=l_)
+    a2.set(xlim=(0.6, 1.6), xlabel="escala candidata (metros por unidade da rede)", ylabel="votos das trilhas")
+    a2.legend(fontsize=8)
+    a2.set_title(f"(c) votação da janela {k}: cada trilha de eco forte vota\nnas escalas que a põem sobre um plano",
+                 fontsize=10)
+    a3 = fig.add_subplot(gs[1, 1])
+    gl = GLOBAL.get(("pi3x", "indoor_course"))
+    if gl is not None:
+        ws = gl["ws"]
+        for kk in sorted(W[(W.model == "pi3x") & (W["take"] == "indoor_course")].window.astype(int)):
+            hh = HIST.get(("pi3x", "indoor_course", kk))
+            if hh is not None:
+                a3.plot(sc_ax, _smooth(_shift(hh["P1"], -int(round(np.log(ws[kk]) / DL)))), color="0.75", lw=0.7)
+        a3.plot(sc_ax, _smooth(gl["H"]), color=BLUE, lw=1.4, label="soma de todas as janelas")
+        a3.axvline(gl["g"], color=ORANGE, lw=1.6, label=f"g = {_pt(gl['g'], 3)}"
+                   + ("" if gl["ok"] else " (não decidido)"))
+        a3.set(xlim=(0.4, 2.2), xlabel="escala do mapa fundido (metros por unidade do grafo de poses)",
+               ylabel="votos")
+        a3.legend(fontsize=8)
+    a3.set_title("(d) voto único do percurso: os votos de cada janela (cinza), levados à escala comum\ndo grafo "
+                 "de poses do mapa fundido, somados", fontsize=10)
+    fig.tight_layout()
+    for ext in ("png", "pdf"):
+        fig.savefig(OUT / f"como_funciona_janela{k}.{ext}", dpi=170)
+    plt.close(fig)
+
+
+def render(W, S, tags, tms, k, s_rad, method="P1"):
+    """Window k of the Pi3X indoor walk before and after the radar. A uniform scale does not move anything in the
+    image, it changes how far things are: (a) keyframe image with the tags; (b, c) top view of that keyframe's points
+    in the camera frame at the network's scale and at the radar's scale, with each tag where its printed size puts it
+    (PnP, green x) and where the map puts it (orange), linked; (d) radar range-time power over the window with the
+    distance of the large planes predicted by the map at both scales."""
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    w = W[(W.model == "pi3x") & (W["take"] == "indoor_course") & (W.window == k)].iloc[0]
     tm = tms[("pi3x", "indoor_course")]
     Sw = S[(S.model == "pi3x") & (S["take"] == "indoor_course") & (S.window == k)]
+    if Sw.empty:
+        return None
     i = int(Sw.keyframe.value_counts().idxmax())
     Si = Sw[Sw.keyframe == i]
     X, _ = tm.points(i, stride=2)
     T = tags[(tags["take"] == "indoor_course") & (tags.frame == int(tm.vf[i]))].set_index("id")
     Kw = tm.K_of(i)
+    Kd, Dd, Wd = C.camera_K()
     fig = plt.figure(figsize=(13, 7.5))
     gs = fig.add_gridspec(2, 3, height_ratios=[1.15, 1])
     a0 = fig.add_subplot(gs[0, 0])
     img = C.DATA / "derived" / "maps-v1" / "frames" / "indoor_course" / "rgb" / f"{i:06d}.jpg"
     if img.exists():
         a0.imshow(plt.imread(img))
-    Kd, _, Wd = C.camera_K()
+
+    def _tag_uv(t):                                         # same pixel the judge reads the map depth at
+        import cv2
+        q = cv2.undistortPoints(np.array([[[t.u, t.v]]], np.float64), Kd, Dd, P=Kd).reshape(2)
+        return q * tm.res / Wd
+
+    def tag_row(r):
+        t = T.loc[int(r["id"])]
+        return t.iloc[0] if t.ndim > 1 else t
+
     for _, r in Si.iterrows():
         if int(r["id"]) in T.index:
-            t = T.loc[int(r["id"])]
-            t = t.iloc[0] if t.ndim > 1 else t
-            uv = Kd @ np.array([t.tx, t.ty, t.tz]); uv = uv[:2] / uv[2] * tm.res / Wd
-            a0.plot(*uv, "o", mfc="none", mec="#009E73", ms=10, mew=1.6)
+            t = tag_row(r)
+            uv = _tag_uv(t)
+            a0.plot(*uv, "o", mfc="none", mec=GREEN, ms=10, mew=1.6)
     a0.set_title("(a) quadro-chave e tags detectadas", fontsize=10); a0.axis("off")
     errs = {}
-    for ax, (lab, s) in zip((fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[0, 2])),
-                            (("(b) Pi3X sem ajuste (escala própria)", 1.0),
-                             (f"(c) ajustado pelo radar (×{s_rad:.3f})".replace(".", ","), s_rad))):
+    for ax, key, (lab, s) in zip((fig.add_subplot(gs[0, 1]), fig.add_subplot(gs[0, 2])), ("raw", "radar"),
+                                 (("(b) Pi3X sem ajuste (escala própria)", 1.0),
+                                  (f"(c) ajustado pelo radar (×{_pt(s_rad, 3)})", s_rad))):
         Y = X * s
         keep = (np.abs(Y[:, 0]) < 3) & (Y[:, 2] > 0) & (Y[:, 2] < 5)
         ax.scatter(Y[keep, 0], Y[keep, 2], s=0.3, c="0.6", rasterized=True)
@@ -608,55 +833,50 @@ def render(W, S, tags, tms):
         for _, r in Si.iterrows():
             if int(r["id"]) not in T.index or not np.isfinite(r.map_z_med):
                 continue
-            t = T.loc[int(r["id"])]
-            t = t.iloc[0] if t.ndim > 1 else t
-            uv = Kd @ np.array([t.tx, t.ty, t.tz]); uv = uv[:2] / uv[2] * tm.res / Wd
+            t = tag_row(r)
+            uv = _tag_uv(t)
             zm = s * r.map_z_med
             xm = (uv[0] - Kw[0, 2]) / Kw[0, 0] * zm
-            ax.plot([t.tx, xm], [t.tz, zm], color="#E69F00", lw=1)
-            ax.plot(xm, zm, "o", color="#E69F00", ms=4)
-            ax.plot(t.tx, t.tz, "x", color="#009E73", ms=8, mew=2)
+            ax.plot([t.tx, xm], [t.tz, zm], color=ORANGE, lw=1)
+            ax.plot(xm, zm, "o", color=ORANGE, ms=4, label="tag no mapa" if not e else None)
+            ax.plot(t.tx, t.tz, "x", color=GREEN, ms=8, mew=2, label="tag pela régua (PnP)" if not e else None)
             e.append(abs(zm - t.tz) * 100)
-        errs[lab] = float(np.median(e)) if e else np.nan
+        errs[key] = float(np.median(e)) if e else np.nan
         ax.plot(0, 0, "k^", ms=8)
         ax.set(xlim=(-2.5, 2.5), ylim=(0, 4.5), aspect="equal", xlabel="lateral (m)", ylabel="à frente (m)")
-        ax.set_title(f"{lab}\nerro mediano nas tags: {errs[lab]:.1f} cm".replace(".", ","), fontsize=10)
+        ax.set_title(f"{lab}\nerro mediano nas tags: {_pt(errs[key])} cm", fontsize=10)
+        if key == "raw":
+            ax.legend(fontsize=7, loc="upper left")
     a3 = fig.add_subplot(gs[1, :])
     P, tk, t_w, c2w, pl = window_unit(tm, "indoor_course", k)
     poses = _Poses(t_w, c2w)
     planes = window_planes(P)
-    best = None
-    for rec in C.recordings("indoor_course"):
-        F = features(rec)
-        sel = (F.t >= t_w.min()) & (F.t <= t_w.max())
-        if best is None or sel.sum() > best[1].sum():
-            best = (F, sel)
-    F, sel = best
-    X_db = 10 * np.log10(np.maximum(F.P[sel], 1e-30) / np.maximum(F.noise[sel, None], 1e-30))
-    tt = F.t[sel] - F.t[sel][0]
+    tt, rr, X_db = _radar_frames("indoor_course", float(t_w.min()), float(t_w.max()))
+    t_rel = tt - tt[0]
     im = a3.imshow(X_db.T, origin="lower", aspect="auto", cmap="Greys", vmin=0, vmax=30,
-                   extent=[tt[0], tt[-1], F.r[0], F.r[-1]])
+                   extent=[t_rel[0], t_rel[-1], rr[0], rr[-1]])
     cb = fig.colorbar(im, ax=a3, pad=0.01, fraction=0.03)
     cb.set_label("dB sobre a mediana do quadro", fontsize=8)
-    ts, raw, adj = [], [], []
-    for j in range(0, sel.sum(), 3):
-        sc = scene_at(P, tk, poses, pl, float(F.t[sel][j]), planes)
+    ts, raw = [], []
+    for j in range(0, len(tt), 3):
+        sc = scene_at(P, tk, poses, pl, float(tt[j]), planes)
         if sc is None:
             continue
         for e in sc["EP"]:
-            ts.append(tt[j]); raw.append(e); adj.append(e * s_rad)
-    a3.plot(ts, raw, ".", color="#0072B2", ms=2, label="planos do mapa, escala própria")
-    a3.plot(ts, adj, ".", color="#E69F00", ms=2, label="planos do mapa, escala do radar")
+            ts.append(t_rel[j]); raw.append(e)
+    raw = np.array(raw)
+    a3.plot(ts, raw, ".", color=BLUE, ms=2, label="planos do mapa, escala da rede")
+    a3.plot(ts, raw * s_rad, ".", color=ORANGE, ms=2, label="planos do mapa, escala do radar")
     a3.set(ylim=(0.3, 4.1), xlabel="tempo na janela (s)", ylabel="distância (m)")
-    a3.set_title(f"(d) potência do radar (dB sobre a mediana do quadro) e distância prevista dos planos, janela {k}",
-                 fontsize=10)
+    a3.set_title(f"(d) potência do radar e distância prevista dos planos, janela {k}: com a escala do radar, os "
+                 "planos caem sobre os ecos fortes", fontsize=10)
     a3.legend(loc="upper right", fontsize=8, markerscale=4)
     fig.tight_layout()
     for ext in ("png", "pdf"):
         fig.savefig(OUT / f"render_ajuste_janela{k}.{ext}", dpi=170)
     plt.close(fig)
-    return dict(window=k, keyframe=i, s_radar=s_rad, s_tag=float(w.s_tag), err_net_pct=float(w.err_net),
-                err_P1_pct=float(w.err_P1), tag_err_cm=errs)
+    return dict(window=k, keyframe=i, method=method, s_radar=s_rad, s_tag=float(w.s_tag),
+                err_net_pct=float(w.err_net), err_radar_pct=(s_rad / float(w.s_tag) - 1) * 100, tag_err_cm=errs)
 
 
 def report(W, S, J, tags=None, tms=None):
@@ -684,11 +904,17 @@ def report(W, S, J, tags=None, tms=None):
           "O Doppler (velocímetro) foi retirado: a borda do espectro, dominada pelo vazamento do eco de Doppler zero "
           "em bins de 0,25 m/s, deu velocidades cerca de duas vezes a do mapa e não decidiu nenhuma janela interna.", "",
           "Métodos: rede = escala própria da rede; R0 = votação do pico mais forte; R1 = votação por trilhas "
-          "consistentes; P1 = votação nos planos grandes (RANSAC), o método proposto. Quando o método se abstém, "
+          "consistentes; P1 = votação nos planos grandes (RANSAC), o método proposto; P1G = os votos P1 de todas as "
+          "janelas somados numa escala comum pelo grafo de poses do mapa fundido (só geometria), o que dá uma escala do "
+          "radar a toda janela. As tags não entram em nenhuma estimativa: só servem de juiz. Quando o método se abstém, "
           "'+ rede' usa a escala da rede (só para redes com saída em metros).", ""]
-    for model, gm in W[W.judged].groupby("model"):
+    order = sorted(W.model.unique(), key=lambda m: (m != "pi3x", m))
+    for model in order:
+        gm = W[W.judged & (W.model == model)]
         metric = model in METRIC_MODELS
-        md += [f"## {model}{'' if metric else ' (saída sem escala métrica)'}", "",
+        head = ("Resultado principal: Pi3X" if model == "pi3x" else
+                f"Verificação com outra rede: {model}{'' if metric else ' (saída sem escala métrica)'}")
+        md += [f"## {head}", "",
                "| caminhada | método | decididas | \\|erro de escala\\| nas decididas: mediano / médio / p90 / máx (%) | "
                "melhor que a rede | com recurso à rede: mediano / médio / p90 / máx (%) |",
                "|---|---|---|---|---|---|"]
@@ -732,11 +958,17 @@ def report(W, S, J, tags=None, tms=None):
     if len(gp):
         md += ["", "## Pi3X, janela a janela (interna)", "",
                "| janela | quadros de radar | planos | avist. de tag | escala pelas tags | erro da rede (%) | P1 decide | "
-               "erro P1 (%) | erro R1 (%) | erro R0 (%) |", "|---|---|---|---|---|---|---|---|---|---|"]
+               "erro P1 (%) | erro P1G (%) | erro R1 (%) | erro R0 (%) |", "|---|---|---|---|---|---|---|---|---|---|---|"]
         for _, w in gp.sort_values("window").iterrows():
             f = lambda v: "-" if not np.isfinite(v) else f"{v:+.1f}"
             md.append(f"| {int(w.window)} | {int(w.frames)} | {int(w.planes)} | {int(w.n_tag)} | {w.s_tag:.3f} | "
-                      f"{f(w.err_net)} | {'sim' if w.ok_P1 else 'não'} | {f(w.err_P1)} | {f(w.err_R1)} | {f(w.err_R0)} |")
+                      f"{f(w.err_net)} | {'sim' if w.ok_P1 else 'não'} | {f(w.err_P1)} | {f(w.err_P1G)} | {f(w.err_R1)} | "
+                      f"{f(w.err_R0)} |")
+        gl = GLOBAL.get(("pi3x", "indoor_course"))
+        if gl:
+            md += ["", f"Voto único do percurso (P1G): g = {gl['g']:.3f}, razão de decisão {gl['ratio']:.2f} "
+                   f"({'decidido' if gl['ok'] else 'não decidido'}); a escala de cada janela é g vezes o tamanho relativo "
+                   "dela no grafo de poses do mapa fundido (só geometria, sem tags).", ""]
     ba_tab, ba = bland_altman()
     summary["bland_altman_still"] = ba
     md += ["", "## Radar parado contra as tags (Bland-Altman)", "",
@@ -773,15 +1005,27 @@ def report(W, S, J, tags=None, tms=None):
         for ext in ("png", "pdf"):
             fig.savefig(OUT / f"radar_scale_{model}.{ext}", dpi=150)
         plt.close(fig)
-    if tags is not None and tms is not None:
-        C.log("  render: one window before and after the radar")
-        r = render(W, S, tags, tms)
-        if r:
-            summary["render"] = r
-            md += ["## Figura de antes e depois", "",
-                   f"`render_ajuste_janela{r['window']}.png`: janela {r['window']} do Pi3X, quadro-chave {r['keyframe']}. "
-                   f"Escala pelas tags {r['s_tag']:.3f}; erro da escala da rede {r['err_net_pct']:+.1f} %, do radar "
-                   f"(P1) {r['err_P1_pct']:+.1f} %.", ""]
+    if tags is not None and tms is not None and ("pi3x", "indoor_course") in tms:
+        gp = W[(W.model == "pi3x") & (W["take"] == "indoor_course") & W.judged]
+        C.log("  figures: error per window, how it works, before / after")
+        error_bars(gp)
+        dec = gp[gp.ok_P1].sort_values("err_net", key=lambda v: -v.abs())
+        summary["render"] = []
+        md += ["## Figuras", "", "- `erro_por_janela_pi3x`: erro de escala de cada janela, rede × radar (P1 e P1G).",
+               ""]
+        for j, (_, w) in enumerate(dec.iterrows()):
+            if j == 0:
+                explain(W, tms, int(w.window))
+                md.append(f"- `como_funciona_janela{int(w.window)}`: como o radar escolhe a escala (planos, votos, "
+                          "uma janela e o percurso inteiro).")
+            r = render(W, S, tags, tms, int(w.window), float(w.s_P1), "P1")
+            if r:
+                summary["render"].append(r)
+                md.append(f"- `render_ajuste_janela{r['window']}`: janela {r['window']}, quadro-chave {r['keyframe']}; "
+                          f"escala pelas tags {r['s_tag']:.3f}, erro da rede {r['err_net_pct']:+.1f} %, do radar "
+                          f"{r['err_radar_pct']:+.1f} %; tags a {r['tag_err_cm']['raw']:.1f} cm (rede) e "
+                          f"{r['tag_err_cm']['radar']:.1f} cm (radar) de onde o mapa as põe (mediana).")
+        md.append("")
     md += ["## Como ler", "",
            "- 'decididas': janelas em que o método se compromete com uma escala; nas outras ele se abstém.",
            "- Útil = decide boa parte das janelas, erra pouco nelas e, com recurso à rede, não piora a média nem o "
@@ -808,12 +1052,18 @@ def main(argv=None):
     ap.add_argument("--thr-db", type=float, default=THR_DB)
     ap.add_argument("--top", type=int, default=TOP, help="strongest peaks per frame kept for the tracks")
     ap.add_argument("--report-only", action="store_true", help="estimate + report from the cache, no radar pass")
-    ap.add_argument("--name", default="", help="sub-folder for a variant")
+    ap.add_argument("--name", default="", help="sub-folder for a variant (its own cache and report)")
+    ap.add_argument("--out", default="", help="write the report and figures to this sub-folder, reading the cache "
+                                              "of the main run (or of --name)")
     a = ap.parse_args(argv)
     THR_DB, TOP = a.thr_db, a.top
     if a.name:
         OUT = OUT / a.name
-    (OUT / "cache").mkdir(parents=True, exist_ok=True)
+    CACHE = OUT / "cache"
+    CACHE.mkdir(parents=True, exist_ok=True)
+    if a.out:
+        OUT = OUT / a.out
+        OUT.mkdir(parents=True, exist_ok=True)
     tags = pd.read_parquet(C.RESULTS / "analysis-v4" / "tables" / "tags.parquet")
     tms = {(m, t): TakeMaps(t, m) for m in a.models for t in a.takes}
     if not a.report_only:
@@ -828,13 +1078,13 @@ def main(argv=None):
             bar.update(1)
             if res is None:
                 continue
-            np.savez_compressed(OUT / "cache" / f"{m}__{t}__{k:02d}.npz", frames=res["frames"], peaks=res["peaks"],
+            np.savez_compressed(CACHE / f"{m}__{t}__{k:02d}.npz", frames=res["frames"], peaks=res["peaks"],
                                 covs=res["covs"], covsP=res["covsP"],
                                 meta=json.dumps({x: res[x] for x in ("take", "k", "model", "t0", "t1", "planes")}),
                                 params=json.dumps(dict(stride=a.stride, thr_db=a.thr_db, top=a.top)))
         bar.close()
     rows = []
-    files = [p for m in a.models for p in sorted((OUT / "cache").glob(f"{m}__*.npz"))]   # this version's cache only
+    files = [p for m in a.models for p in sorted(CACHE.glob(f"{m}__*.npz"))]   # this version's cache only
     for p in files:
         z = np.load(p)
         meta = json.loads(str(z["meta"]))
@@ -844,7 +1094,7 @@ def main(argv=None):
         rows.append(estimate(res, 1.0 if meta["model"] in METRIC_MODELS else np.nan))
     if not rows:
         raise SystemExit("nothing estimated: run without --report-only first")
-    W = pd.DataFrame(rows)
+    W = global_vote(pd.DataFrame(rows), tms)
     C.log("  tag sightings (judge)")
     S = pd.concat([sightings(tm, tags).assign(model=m) for (m, t), tm in tms.items()], ignore_index=True)
     J = judge(W, S)

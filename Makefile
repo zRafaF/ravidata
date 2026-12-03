@@ -3,7 +3,7 @@
 # Code: https://github.com/zRafaF/ravidata   Data: https://huggingface.co/datasets/DoninhaD/ravidata
 .PHONY: analysis-tail help install test rec rec-sim align pack calib targets data data-all data-analysis dataset dataset-upload hf-status hf-patch hf-release \
         maps fuse static-depth static-depth-refit viz analysis analysis-quick analysis-from-truth analysis-v5 analysis-v5-plan analysis-v5-summary analysis-v6 analysis-v6-plan analysis-v6-summary paper-figures figure-picker plots an-tags an-extrinsic an-truth \
-        an-sensor an-eval an-opt an-eval-tuned an-floor an-ablation story report play  radar-scale detector detector-data detector-train detector-validate pod pod-test pod-status pod-watch pod-setup pod-data pod-frames pod-check pod-run pod-upload pod-stop pod-clean
+        an-sensor an-eval an-opt an-eval-tuned an-floor an-ablation story report play  radar-scale radar-figs-select radar-figs detector detector-data detector-train detector-validate pod pod-test pod-status pod-watch pod-setup pod-data pod-frames pod-check pod-run pod-upload pod-stop pod-clean
 
 HF_REPO ?= DoninhaD/ravidata
 TAKES   ?= indoor_course outdoor_course
@@ -70,6 +70,8 @@ help:
 	@echo "                        results/analysis-v4-quick: run this first after any change"
 	@echo "  make analysis         every step, full data, in order (hours: see docs/analysis.md);"
 	@echo "                        FROM=truth starts there (the steps before it already done)"
+	@echo "  make radar-figs       every radar-as-ruler figure + caption, candidates of 2, 3, 6 (figuras/galeria.html)"
+	@echo "  make radar-figs-select  plan of the radar-as-ruler figures and tables to pick their frames (selecao.html)"
 	@echo "  make radar-scale      analysis-v7 (final): the radar as a ruler for the 3D map, indoor walk. Votes on the"
 	@echo "                        strongest peak (R0), on consistent tracks (R1) and on large planes found by RANSAC (P1,"
 	@echo "                        the proposed method) choose the metric scale of every Pi3X, VGGT, MapAnything and DA3"
@@ -275,6 +277,17 @@ analysis-v5-summary:
 RS_ARGS ?=
 radar-scale:
 	uv run --group analysis python -m analysis.radar_scale $(RS_ARGS)
+
+# Figures of the radar as a ruler: first the selection tables (plan of every figure + candidate frames with
+# thumbnails, results/analysis-v7/radar_scale/selecao/selecao.html), after `make radar-scale`. Seconds.
+radar-figs-select:
+	uv run --group analysis python -m analysis.radar_figs --select
+
+# Every figure with its caption; figures 2, 3 and 6 as a gallery of candidate frames to choose from
+# (results/analysis-v7/radar_scale/figuras/galeria.html). About a minute.
+RF_ARGS ?=
+radar-figs:
+	uv run --group analysis python -m analysis.radar_figs --all $(RF_ARGS)
 
 # Learned obstacle detector (analysis/detector.py): the analysis-v6 labels train a small 1D CNN that answers "how far
 # is the nearest obstacle?" from the last range profiles; scored like the classical detectors, next to them.

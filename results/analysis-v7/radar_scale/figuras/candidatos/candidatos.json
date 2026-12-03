@@ -1,0 +1,143 @@
+{
+ "cands": {
+  "fig2": [
+   {
+    "opcao": 1,
+    "codigo": "--b 7:7.15",
+    "legenda": "Princípio da régua, num único instante da janela 7. (a) Imagem da câmera com a parede encontrada no mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar ao longo da distância nesse instante. O mapa põe a parede a 2,50 unidades da rede (círculo vazio), e o radar mostra um eco forte a 2,85 m (ponto laranja). A razão entre as duas, ×1,141, é a escala que transforma as unidades da rede em metros (pelas tags, a escala desta janela é ×1,152). O quadro é ilustrativo: um quadro sozinho pode enganar, e por isso o método vota ao longo do tempo.",
+    "png": "fig2_opcao1.png"
+   },
+   {
+    "opcao": 2,
+    "codigo": "--b 4:8.93",
+    "legenda": "Princípio da régua, num único instante da janela 4. (a) Imagem da câmera com a parede encontrada no mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar ao longo da distância nesse instante. O mapa põe a parede a 1,95 unidades da rede (círculo vazio), e o radar mostra um eco forte a 2,13 m (ponto laranja). A razão entre as duas, ×1,094, é a escala que transforma as unidades da rede em metros (pelas tags, a escala desta janela é ×1,080). O quadro é ilustrativo: um quadro sozinho pode enganar, e por isso o método vota ao longo do tempo.",
+    "png": "fig2_opcao2.png"
+   },
+   {
+    "opcao": 3,
+    "codigo": "--b 7:6.97",
+    "legenda": "Princípio da régua, num único instante da janela 7. (a) Imagem da câmera com a parede encontrada no mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar ao longo da distância nesse instante. O mapa põe a parede a 2,62 unidades da rede (círculo vazio), e o radar mostra um eco forte a 2,97 m (ponto laranja). A razão entre as duas, ×1,133, é a escala que transforma as unidades da rede em metros (pelas tags, a escala desta janela é ×1,152). O quadro é ilustrativo: um quadro sozinho pode enganar, e por isso o método vota ao longo do tempo.",
+    "png": "fig2_opcao3.png"
+   },
+   {
+    "opcao": 4,
+    "codigo": "--b 4:0.48",
+    "legenda": "Princípio da régua, num único instante da janela 4. (a) Imagem da câmera com a parede encontrada no mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar ao longo da distância nesse instante. O mapa põe a parede a 3,69 unidades da rede (círculo vazio), e o radar mostra um eco forte a 3,97 m (ponto laranja). A razão entre as duas, ×1,076, é a escala que transforma as unidades da rede em metros (pelas tags, a escala desta janela é ×1,080). O quadro é ilustrativo: um quadro sozinho pode enganar, e por isso o método vota ao longo do tempo.",
+    "png": "fig2_opcao4.png"
+   },
+   {
+    "opcao": 5,
+    "codigo": "--b 3:4.33",
+    "legenda": "Princípio da régua, num único instante da janela 3. (a) Imagem da câmera com a parede encontrada no mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar ao longo da distância nesse instante. O mapa põe a parede a 1,66 unidades da rede (círculo vazio), e o radar mostra um eco forte a 1,73 m (ponto laranja). A razão entre as duas, ×1,042, é a escala que transforma as unidades da rede em metros (pelas tags, a escala desta janela é ×1,064). O quadro é ilustrativo: um quadro sozinho pode enganar, e por isso o método vota ao longo do tempo.",
+    "png": "fig2_opcao5.png"
+   },
+   {
+    "opcao": 6,
+    "codigo": "--b 3:2.90",
+    "legenda": "Princípio da régua, num único instante da janela 3. (a) Imagem da câmera com a parede encontrada no mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar ao longo da distância nesse instante. O mapa põe a parede a 2,21 unidades da rede (círculo vazio), e o radar mostra um eco forte a 2,29 m (ponto laranja). A razão entre as duas, ×1,037, é a escala que transforma as unidades da rede em metros (pelas tags, a escala desta janela é ×1,064). O quadro é ilustrativo: um quadro sozinho pode enganar, e por isso o método vota ao longo do tempo.",
+    "png": "fig2_opcao6.png"
+   },
+   {
+    "opcao": 7,
+    "codigo": "--b 8:5.92",
+    "legenda": "Princípio da régua, num único instante da janela 8. (a) Imagem da câmera com a parede encontrada no mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar ao longo da distância nesse instante. O mapa põe a parede a 2,66 unidades da rede (círculo vazio), e o radar mostra um eco forte a 2,77 m (ponto laranja). A razão entre as duas, ×1,042, é a escala que transforma as unidades da rede em metros (pelas tags, a escala desta janela é ×1,037). O quadro é ilustrativo: um quadro sozinho pode enganar, e por isso o método vota ao longo do tempo.",
+    "png": "fig2_opcao7.png"
+   },
+   {
+    "opcao": 8,
+    "codigo": "--b 1:12.26",
+    "legenda": "Princípio da régua, num único instante da janela 1. (a) Imagem da câmera com a parede encontrada no mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar ao longo da distância nesse instante. O mapa põe a parede a 1,92 unidades da rede (círculo vazio), e o radar mostra um eco forte a 1,97 m (ponto laranja). A razão entre as duas, ×1,025, é a escala que transforma as unidades da rede em metros (pelas tags, a escala desta janela é ×1,023). O quadro é ilustrativo: um quadro sozinho pode enganar, e por isso o método vota ao longo do tempo.",
+    "png": "fig2_opcao8.png"
+   }
+  ],
+  "fig3": [
+   {
+    "opcao": 1,
+    "codigo": "--c 3:1:0.1-6.2",
+    "legenda": "Por que votar, na janela 3. (a) Intensidade dos ecos do radar (mais escuro = mais forte) enquanto a câmera se aproxima de uma parede durante 6,0 s. As linhas são a distância da parede tirada do mapa e multiplicada por três escalas: a da rede (×1), a escolhida (×1,049) e a segunda mais votada (×0,849). Só a escolhida segue o mesmo eco durante todo o trecho. (b) Para cada escala candidata, a fração dos quadros do trecho com um eco forte a até 3 cm da parede prevista. A escala escolhida acerta 56 % dos quadros, a da rede 0 % e a segunda 9 %. As tags, que não entram no cálculo, dão ×1,064.",
+    "png": "fig3_opcao1.png"
+   },
+   {
+    "opcao": 2,
+    "codigo": "--c 4:1:3.6-7.0",
+    "legenda": "Por que votar, na janela 4. (a) Intensidade dos ecos do radar (mais escuro = mais forte) enquanto a câmera se aproxima de uma parede durante 3,5 s. As linhas são a distância da parede tirada do mapa e multiplicada por três escalas: a da rede (×1), a escolhida (×1,081) e a segunda mais votada (×0,859). Só a escolhida segue o mesmo eco durante todo o trecho. (b) Para cada escala candidata, a fração dos quadros do trecho com um eco forte a até 3 cm da parede prevista. A escala escolhida acerta 64 % dos quadros, a da rede 0 % e a segunda 27 %. As tags, que não entram no cálculo, dão ×1,080.",
+    "png": "fig3_opcao2.png"
+   },
+   {
+    "opcao": 3,
+    "codigo": "--c 4:2:7.2-10.0",
+    "legenda": "Por que votar, na janela 4. (a) Intensidade dos ecos do radar (mais escuro = mais forte) enquanto a câmera se aproxima de uma parede durante 2,9 s. As linhas são a distância da parede tirada do mapa e multiplicada por três escalas: a da rede (×1), a escolhida (×1,081) e a segunda mais votada (×1,141). Só a escolhida segue o mesmo eco durante todo o trecho. (b) Para cada escala candidata, a fração dos quadros do trecho com um eco forte a até 3 cm da parede prevista. A escala escolhida acerta 51 % dos quadros, a da rede 0 % e a segunda 16 %. As tags, que não entram no cálculo, dão ×1,080.",
+    "png": "fig3_opcao3.png"
+   },
+   {
+    "opcao": 4,
+    "codigo": "--c 4:5:5.1-7.0",
+    "legenda": "Por que votar, na janela 4. (a) Intensidade dos ecos do radar (mais escuro = mais forte) enquanto a câmera se aproxima de uma parede durante 1,9 s. As linhas são a distância da parede tirada do mapa e multiplicada por três escalas: a da rede (×1), a escolhida (×1,081) e a segunda mais votada (×0,871). Só a escolhida segue o mesmo eco durante todo o trecho. (b) Para cada escala candidata, a fração dos quadros do trecho com um eco forte a até 3 cm da parede prevista. A escala escolhida acerta 69 % dos quadros, a da rede 2 % e a segunda 45 %. As tags, que não entram no cálculo, dão ×1,080.",
+    "png": "fig3_opcao4.png"
+   },
+   {
+    "opcao": 5,
+    "codigo": "--c 7:3:1.3-8.2",
+    "legenda": "Por que votar, na janela 7. (a) Intensidade dos ecos do radar (mais escuro = mais forte) enquanto a câmera se aproxima de uma parede durante 6,8 s. As linhas são a distância da parede tirada do mapa e multiplicada por três escalas: a da rede (×1), a escolhida (×1,127) e a segunda mais votada (×1,211). Só a escolhida segue o mesmo eco durante todo o trecho. (b) Para cada escala candidata, a fração dos quadros do trecho com um eco forte a até 3 cm da parede prevista. A escala escolhida acerta 17 % dos quadros, a da rede 1 % e a segunda 8 %. As tags, que não entram no cálculo, dão ×1,152.",
+    "png": "fig3_opcao5.png"
+   }
+  ],
+  "fig6": [
+   {
+    "opcao": 1,
+    "codigo": "--a 7:282",
+    "legenda": "Uma janela antes e depois do radar (janela 7). (a) Quadro-chave com as tags rotuladas. (b) Distância de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo mesmo mapa multiplicado pela escala que o radar escolheu, ×1,127 (laranja). À direita, o erro de cada tag antes e depois. A mediana cai de 37,2 cm para 6,1 cm. A escala não move nada na imagem, só muda a que distância o mapa põe cada ponto.",
+    "png": "fig6_opcao1.png"
+   },
+   {
+    "opcao": 2,
+    "codigo": "--a 7:283",
+    "legenda": "Uma janela antes e depois do radar (janela 7). (a) Quadro-chave com as tags rotuladas. (b) Distância de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo mesmo mapa multiplicado pela escala que o radar escolheu, ×1,127 (laranja). À direita, o erro de cada tag antes e depois. A mediana cai de 28,3 cm para 3,4 cm. A escala não move nada na imagem, só muda a que distância o mapa põe cada ponto.",
+    "png": "fig6_opcao2.png"
+   },
+   {
+    "opcao": 3,
+    "codigo": "--a 19:698",
+    "legenda": "Uma janela antes e depois do radar (janela 19). (a) Quadro-chave com as tags rotuladas. (b) Distância de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo mesmo mapa multiplicado pela escala que o radar escolheu, ×1,073 (laranja). À direita, o erro de cada tag antes e depois. A mediana cai de 29,9 cm para 9,7 cm. A escala não move nada na imagem, só muda a que distância o mapa põe cada ponto.",
+    "png": "fig6_opcao3.png"
+   },
+   {
+    "opcao": 4,
+    "codigo": "--a 4:150",
+    "legenda": "Uma janela antes e depois do radar (janela 4). (a) Quadro-chave com as tags rotuladas. (b) Distância de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo mesmo mapa multiplicado pela escala que o radar escolheu, ×1,081 (laranja). À direita, o erro de cada tag antes e depois. A mediana cai de 15,7 cm para 0,2 cm. A escala não move nada na imagem, só muda a que distância o mapa põe cada ponto.",
+    "png": "fig6_opcao4.png"
+   },
+   {
+    "opcao": 5,
+    "codigo": "--a 19:705",
+    "legenda": "Uma janela antes e depois do radar (janela 19). (a) Quadro-chave com as tags rotuladas. (b) Distância de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo mesmo mapa multiplicado pela escala que o radar escolheu, ×1,073 (laranja). À direita, o erro de cada tag antes e depois. A mediana cai de 33,2 cm para 18,1 cm. A escala não move nada na imagem, só muda a que distância o mapa põe cada ponto.",
+    "png": "fig6_opcao5.png"
+   },
+   {
+    "opcao": 6,
+    "codigo": "--a 3:142",
+    "legenda": "Uma janela antes e depois do radar (janela 3). (a) Quadro-chave com as tags rotuladas. (b) Distância de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo mesmo mapa multiplicado pela escala que o radar escolheu, ×1,049 (laranja). À direita, o erro de cada tag antes e depois. A mediana cai de 21,3 cm para 8,3 cm. A escala não move nada na imagem, só muda a que distância o mapa põe cada ponto.",
+    "png": "fig6_opcao6.png"
+   },
+   {
+    "opcao": 7,
+    "codigo": "--a 3:144",
+    "legenda": "Uma janela antes e depois do radar (janela 3). (a) Quadro-chave com as tags rotuladas. (b) Distância de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo mesmo mapa multiplicado pela escala que o radar escolheu, ×1,049 (laranja). À direita, o erro de cada tag antes e depois. A mediana cai de 15,6 cm para 3,0 cm. A escala não move nada na imagem, só muda a que distância o mapa põe cada ponto.",
+    "png": "fig6_opcao7.png"
+   },
+   {
+    "opcao": 8,
+    "codigo": "--a 4:152",
+    "legenda": "Uma janela antes e depois do radar (janela 4). (a) Quadro-chave com as tags rotuladas. (b) Distância de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo mesmo mapa multiplicado pela escala que o radar escolheu, ×1,081 (laranja). À direita, o erro de cada tag antes e depois. A mediana cai de 13,2 cm para 2,1 cm. A escala não move nada na imagem, só muda a que distância o mapa põe cada ponto.",
+    "png": "fig6_opcao8.png"
+   }
+  ]
+ },
+ "caps": {
+  "fig4": "O percurso inteiro vota junto. O grafo de poses do mapa fundido, que só usa geometria, diz o tamanho de cada janela em relação às outras, e com isso os votos de todas as janelas podem ser postos numa escala comum. (a) Uma linha por janela, mais escuro = mais votos. As janelas que viram uma parede de frente (14 de 23) concordam na mesma faixa, e as linhas vazias são janelas sem parede no feixe. Os traços verdes marcam onde as tags põem cada janela avaliada (juiz, fora do cálculo). (b) A soma das linhas tem um pico único em g = ×1,018, e a escala de cada janela passa a ser g vezes o tamanho dela no grafo de poses.",
+  "fig5": "Erro de escala de cada janela do mapa Pi3X contra as tags, sem ajuste (círculos vazios) e com a escala do radar (pontos laranja). A faixa cinza marca ±2 %. Sem ajuste, o erro médio é de 4,8 % e o maior de 13,2 %. Com o radar, 1,6 % e 3,2 %. O radar piora 3 das 11 janelas, todas em que a rede já errava pouco.",
+  "fig2": "Princípio da régua, num único instante da janela 4. (a) Imagem da câmera com a parede encontrada no mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar ao longo da distância nesse instante. O mapa põe a parede a 1,95 unidades da rede (círculo vazio), e o radar mostra um eco forte a 2,13 m (ponto laranja). A razão entre as duas, ×1,094, é a escala que transforma as unidades da rede em metros (pelas tags, a escala desta janela é ×1,080). O quadro é ilustrativo: um quadro sozinho pode enganar, e por isso o método vota ao longo do tempo.",
+  "fig3": "Por que votar, na janela 4. (a) Intensidade dos ecos do radar (mais escuro = mais forte) enquanto a câmera se aproxima de uma parede durante 2,9 s. As linhas são a distância da parede tirada do mapa e multiplicada por três escalas: a da rede (×1), a escolhida (×1,081) e a segunda mais votada (×1,141). Só a escolhida segue o mesmo eco durante todo o trecho. (b) Para cada escala candidata, a fração dos quadros do trecho com um eco forte a até 3 cm da parede prevista. A escala escolhida acerta 51 % dos quadros, a da rede 0 % e a segunda 16 %. As tags, que não entram no cálculo, dão ×1,080.",
+  "fig6": "Uma janela antes e depois do radar (janela 7). (a) Quadro-chave com as tags rotuladas. (b) Distância de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo mesmo mapa multiplicado pela escala que o radar escolheu, ×1,127 (laranja). À direita, o erro de cada tag antes e depois. A mediana cai de 28,3 cm para 3,4 cm. A escala não move nada na imagem, só muda a que distância o mapa põe cada ponto."
+ }
+}
