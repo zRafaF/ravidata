@@ -452,10 +452,10 @@ def fig1(path):
     box(c3, rA, "Planos grandes", "RANSAC: distância\nem unidades da rede", ec=BLUE)
     box(c1, rB, "Radar de 60 GHz", "perfil de distância\na cada quadro", ec=ORANGE)
     box(c2, rB, "Ecos fortes", "distância em metros", ec=ORANGE)
-    box(c4, rV, "Votação", "escala = metros ÷\nunidades, no tempo", ec=ORANGE, fc="#FDF3E1", lw=1.8)
-    box(c4, rC, "Voto do percurso", "o grafo de poses leva\na escala às janelas", ec=ORANGE)
+    box(c4, rV, "Votação na janela", "escala = metros ÷\nunidades, no tempo", ec=ORANGE, fc="#FDF3E1", lw=1.8)
+    box(c4, rC, "Votação global", "o grafo de poses leva\na escala às janelas", ec=ORANGE)
     box(c3, rC, "Mapa em metros", "um fator por janela")
-    box(c2, rC, "Juiz: AprilTags", "fora do cálculo,\nsó comparam", ec=GREEN, ls="--", lw=1.4)
+    box(c2, rC, "AprilTags", "referência de\nvalidação", ec=GREEN, ls="--", lw=1.4)
     arrow(c1 + W_ / 2, rA, c2 - W_ / 2, rA); arrow(c2 + W_ / 2, rA, c3 - W_ / 2, rA)
     arrow(c1 + W_ / 2, rB, c2 - W_ / 2, rB)
     ax.plot([c3 + W_ / 2, 74.5, 74.5], [rA, rA, rV + 2], color="0.35", lw=1.1)
@@ -465,7 +465,7 @@ def fig1(path):
     arrow(c4, rV - H_ / 2, c4, rC + H_ / 2)
     arrow(c4 - W_ / 2, rC, c3 + W_ / 2, rC)
     arrow(c2 + W_ / 2, rC, c3 - W_ / 2, rC, color=GREEN, ls="--")
-    ax.text((c2 + c3) / 2, rC + 1.2, "julga", ha="center", va="bottom", fontsize=8, color=GREEN)
+    ax.text((c2 + c3) / 2, rC + 1.2, "valida", ha="center", va="bottom", fontsize=8, color=GREEN)
     _save(fig, path, pdf=True)
 
 
@@ -504,7 +504,7 @@ def fig2(tm, W, row, path, pdf=False):
     a1.set_title("(b) um quadro do radar")
     fig.tight_layout()
     _save(fig, path, pdf)
-    return (f"Princípio da régua, num único instante da janela {k}. (a) Imagem da câmera com a parede encontrada no "
+    return (f"O princípio, num único instante da janela {k}. (a) Imagem da câmera com a parede encontrada no "
             f"mapa 3D (azul) e o ponto dela mais próximo da câmera (círculo branco). (b) Intensidade do eco do radar "
             f"ao longo da distância nesse instante. O mapa põe a parede a {_pt(d)} unidades da rede (círculo vazio), "
             f"e o radar mostra um eco forte a {_pt(r)} m (ponto laranja). A razão entre as duas, ×{_pt(r / d, 3)}, é a escala que transforma "
@@ -538,6 +538,253 @@ def _segment(tm, row):
     return g, t0, tt, rr, X, dd, hit / max(n, 1) * 100
 
 
+def fig_iso(tm, W, row, path, stride=2):
+    """One map window of the network in an oblique (isometric-like) view, coloured by the video: the wall found by
+    RANSAC painted in blue stripes, the camera path, the radar at one instant and its perpendicular to the wall."""
+    from .paper.iso import Iso
+    plt = _mpl()
+    k, plane_j, i0 = int(row.janela), int(row.plano), int(row.quadro_chave)
+    g = _geom(tm, k)
+    t0 = float(g["t_w"].min())
+    tau = t0 + float(row.t_s)
+    w = tm.window(k)
+    n, dd_, tree, near = g["planes"][plane_j]
+    pts, cols = [], []
+    for j, i in enumerate(w["idx"]):
+        i = int(i)
+        d = w["depth"][j].astype(float); cf = w["conf"][j].astype(float)
+        H = d.shape[0]
+        b = int(0.03 * H)
+        vv, uu = np.mgrid[b:H - b:stride, b:H - b:stride]
+        z = d[vv, uu]; c = cf[vv, uu]
+        ok = np.isfinite(z) & (z > 0)
+        if ok.sum() < 10:
+            continue
+        ok &= c >= np.percentile(c[ok], 30)
+        K = tm.K_of(i)
+        X = np.stack([(uu - K[0, 2]) / K[0, 0] * z, (vv - K[1, 2]) / K[1, 1] * z, z], -1)[ok]
+        T = w["c2w"][j]
+        Xw = X @ T[:3, :3].T + T[:3, 3]
+        img = plt.imread(_img(i)).astype(float)
+        img = img / 255 if img.max() > 1 else img
+        rgb = img[np.clip(vv[ok], 0, img.shape[0] - 1), np.clip(uu[ok], 0, img.shape[1] - 1), :3]
+        on = (np.abs(Xw @ n + dd_) < near / 2)
+        on[on] = tree.query(Xw[on])[0] < near
+        stripe = ((uu[ok] + vv[ok]) // 6) % 2 == 0
+        paint = on & stripe
+        rgb[paint] = 0.25 * rgb[paint] + 0.75 * np.array([0.0, 0.447, 0.698])
+        pts.append(Xw); cols.append(rgb)
+    P = np.concatenate(pts); RGB = (np.clip(np.concatenate(cols), 0, 1) * 255).astype(np.uint8)
+    # frame: up from gravity, forward = camera heading at tau projected on the floor, origin under the camera
+    Tw = g["poses"](tau)
+    up = np.asarray(_geom_up(tm, k), float)
+    fwd = Tw[:3, :3] @ np.array([0, 0, 1.0]); fwd -= (fwd @ up) * up; fwd /= np.linalg.norm(fwd)
+    lat = np.cross(fwd, up)
+    c = Tw[:3, 3]
+    floor_h = float(c @ up - _floor_height(tm, k, up, c))
+    def to3(Q):
+        Q = np.atleast_2d(Q) - c
+        return np.c_[Q @ lat, Q @ fwd, Q @ up + floor_h]
+    P3 = to3(P)
+    keep = (np.abs(P3[:, 0]) < 3.5) & (P3[:, 1] > -1.5) & (P3[:, 1] < 4.5) & (P3[:, 2] < 2.6) & (P3[:, 2] > -0.2)
+    iso = Iso(P3[keep], yaw_deg=-30, elev_deg=28, W=1100, H=760)
+    im = iso.render(P3[keep], RGB[keep], splat=2)
+    fig, ax = plt.subplots(figsize=(8.5, 8.5 * iso.H / iso.W))
+    ax.imshow(im, extent=[0, 1, 1, 0]); ax.set(xlim=(0, 1), ylim=(1, 0)); ax.axis("off")
+    cam = np.array([g["poses"](t)[:3, 3] for t in np.linspace(float(g["t_w"].min()), float(g["t_w"].max()), 200)
+                    if g["poses"](t) is not None])
+    uv, _ = iso.project(to3(cam))
+    ax.plot(uv[:, 0], uv[:, 1], color="k", lw=1.2, ls=":")
+    dist = float(c @ n + dd_)
+    foot = c - dist * n
+    uvr, _ = iso.project(to3(c)); uvf, _ = iso.project(to3(foot))
+    ax.plot([uvr[0, 0], uvf[0, 0]], [uvr[0, 1], uvf[0, 1]], color=ORANGE, lw=2.2)
+    ax.plot(*uvr[0], marker="^", color="k", ms=10)
+    ax.plot(*uvf[0], "o", color=ORANGE, ms=7)
+    ax.text(uvr[0, 0] - 0.02, uvr[0, 1] - 0.03, "radar", ha="right", fontsize=9, bbox=dict(fc="w", ec="none", pad=1))
+    mid = (uvr[0] + uvf[0]) / 2
+    ax.text(mid[0] + 0.012, mid[1] - 0.012, f"{_pt(abs(dist))} unid. no mapa\n{_pt(float(row.dist_radar_m))} m no radar",
+            fontsize=9, color="k", bbox=dict(fc="w", ec="0.7", pad=2))
+    _save(fig, path, pdf=True)
+
+
+def _geom_up(tm, k):
+    P, tk, t_w, c2w, pl = RS.window_unit(tm, TAKE, k)
+    return pl[0] / np.linalg.norm(pl[0])
+
+
+def _floor_height(tm, k, up, c):
+    P, tk, t_w, c2w, pl = RS.window_unit(tm, TAKE, k)
+    n, d = pl
+    nn = np.linalg.norm(n)
+    return float(c @ up - (c @ n + d) / nn * np.sign(n @ up))
+
+
+def fig_parado(path):
+    """Still radar against the tags: (a) radar range vs tag range, one colour per tag; (b) the differences per tag."""
+    import pandas as pd
+    plt = _mpl()
+    c = pd.read_parquet(C.RESULTS / "analysis-v4" / "tables" / "calib_moving.parquet")
+    d = (c.r_meas - c.r_true) * 100
+    fig, (a0, a1) = plt.subplots(1, 2, figsize=(11, 4.2), gridspec_kw=dict(width_ratios=[1, 1.1]))
+    cols = {0: BLUE, 1: ORANGE}
+    for t, q in c.groupby("id"):
+        a0.scatter(q.r_true, q.r_meas, s=7, alpha=0.5, lw=0, color=cols.get(int(t), GREY), label=f"tag {int(t) + 1}")
+    lim = (0.4, 4.0)
+    a0.plot(lim, lim, "k--", lw=0.9)
+    a0.set(xlim=lim, ylim=lim, aspect="equal", xlabel="distância pela AprilTag (m)", ylabel="distância pelo radar (m)")
+    a0.legend(fontsize=8, loc="upper left", markerscale=2)
+    a0.set_title("(a) radar contra AprilTag")
+    _comma(a0)
+    bins = np.arange(-20, 20.1, 1)
+    for t, q in c.groupby("id"):
+        dq = (q.r_meas - q.r_true) * 100
+        a1.hist(dq, bins=bins, histtype="step", lw=1.8, color=cols.get(int(t), GREY),
+                label=f"tag {int(t) + 1}: mediana {_pt(float(np.median(dq)), 1)} cm")
+    a1.axvline(0, color="k", lw=0.8)
+    a1.axvspan(-2, 2, color="0.92", lw=0, zorder=0)
+    a1.set(xlabel="radar − AprilTag (cm)", ylabel="avistamentos")
+    a1.legend(fontsize=8, loc="upper left")
+    a1.set_title("(b) diferença, por tag")
+    _comma(a1)
+    fig.tight_layout()
+    _save(fig, path, pdf=True)
+    return dict(n=len(c), within8=float((np.abs(d - d.mean()) <= 8).mean()))
+
+
+def fig_metodos(W, path):
+    """Mean and worst scale error of the evaluated Pi3X windows, per method, with how many windows each decided."""
+    plt = _mpl()
+    w = W[W.judged]
+    rows = [("Rede", w.err_net, len(w)), ("R0", w.err_R0.dropna(), w.ok_R0.sum()), ("R1", w.err_R1.dropna(), w.ok_R1.sum()),
+            ("P1", w.err_P1.dropna(), w.ok_P1.sum()), ("P1G", w.err_P1G, len(w))]
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    x = np.arange(len(rows))
+    mean = [float(np.abs(e).mean()) for _, e, _ in rows]; mx = [float(np.abs(e).max()) for _, e, _ in rows]
+    colors = ["w", "0.75", "0.75", "0.55", ORANGE]
+    ax.bar(x - 0.2, mean, 0.38, color=colors, edgecolor="0.4", lw=1, label="erro médio")
+    ax.bar(x + 0.2, mx, 0.38, color=colors, edgecolor="0.4", lw=1, hatch="///", label="pior janela")
+    for xi, m_, M_, (_, _, nd) in zip(x, mean, mx, rows):
+        ax.text(xi - 0.2, m_ + 0.6, _pt(m_, 1), ha="center", fontsize=8)
+        ax.text(xi + 0.2, M_ + 0.6, _pt(M_, 1), ha="center", fontsize=8)
+    labs = ["rede sozinha", "R0: eco\nmais forte", "R1: superfície\nmais próxima", "P1: planos,\npor janela",
+            "P1G: votação\nglobal"]
+    ax.set(xticks=x, xticklabels=[f"{l}\n({int(nd)}/{len(w)} janelas)" for l, (_, _, nd) in zip(labs, rows)],
+           ylabel="erro de escala (%)", ylim=(0, max(mx) * 1.15))
+    ax.tick_params(axis="x", labelsize=8.5)
+    ax.legend(fontsize=8, loc="upper right")
+    _comma(ax, which="y")
+    fig.tight_layout()
+    _save(fig, path, pdf=True)
+
+
+def fig_cdf(S, W, path):
+    """Fraction of the tag sightings within a depth error, network alone vs radar scale vs the tags' own limit."""
+    plt = _mpl()
+    j = W[W.judged].window
+    q = S[S.window.isin(j)]
+    fig, ax = plt.subplots(figsize=(6.5, 4))
+    x = np.linspace(0, 30, 301)
+    for col, lab, kw in (("err_cm_rede", "rede sozinha", dict(color=GREY, ls="--", lw=2)),
+                         ("err_cm_P1G", "escala do radar (P1G)", dict(color=ORANGE, lw=2.6)),
+                         ("err_cm_tags_sem_a_tag", "limite: escala das outras tags", dict(color=GREEN, lw=1.6, ls=":"))):
+        e = q[col].abs().dropna().to_numpy()
+        ax.plot(x, [(e <= v).mean() * 100 for v in x], label=lab, **kw)
+    ax.axvline(8, color="0.5", lw=0.8)
+    ax.text(8.3, 4, "±8 cm", fontsize=8, color="0.4")
+    ax.set(xlim=(0, 30), ylim=(0, 100), xlabel="erro de distância da tag no mapa (cm)",
+           ylabel="avistamentos com erro menor (%)")
+    ax.legend(fontsize=8, loc="lower right")
+    _comma(ax)
+    fig.tight_layout()
+    _save(fig, path, pdf=True)
+
+
+def fig_redes(Wall, path):
+    """The same method on four networks: mean and worst scale error, network alone -> radar (P1G)."""
+    plt = _mpl()
+    names = [("pi3x", "Pi3X"), ("mapanything", "MapAnything"), ("da3", "Depth Anything 3"), ("vggt", "VGGT")]
+    fig, axs = plt.subplots(1, 2, figsize=(10, 3.2), sharey=True)
+    for ax, fn, title in ((axs[0], np.mean, "(a) erro médio"), (axs[1], np.max, "(b) pior janela")):
+        for yi, (m, nm) in enumerate(names[::-1]):
+            w = Wall[(Wall.model == m) & Wall.judged]
+            r = float(fn(np.abs(w.err_P1G)))
+            if m != "vggt":
+                n_ = float(fn(np.abs(w.err_net)))
+                ax.annotate("", xy=(r, yi), xytext=(n_, yi),
+                            arrowprops=dict(arrowstyle="->", color="0.75", lw=1, shrinkA=5, shrinkB=5))
+                ax.plot(n_, yi, ms=8, **BEFORE)
+                ax.text(n_, yi + 0.22, _pt(n_, 1), ha="center", fontsize=8, color="0.45")
+            ax.plot(r, yi, "o", color=ORANGE, ms=9)
+            ax.text(r, yi - 0.38, _pt(r, 1), ha="center", fontsize=8, fontweight="bold")
+        ax.set(yticks=range(len(names)), yticklabels=[nm for _, nm in names[::-1]], xlabel="erro de escala (%)",
+               ylim=(-0.7, len(names) - 0.4))
+        ax.set_xlim(left=0)
+        ax.set_title(title)
+        _comma(ax, which="x")
+    axs[0].plot([], [], ms=7, label="rede sozinha", **BEFORE)
+    axs[0].plot([], [], "o", color=ORANGE, ms=7, label="escala do radar (P1G)")
+    axs[0].legend(fontsize=8, loc="lower right")
+    fig.tight_layout()
+    _save(fig, path, pdf=True)
+
+
+def fig0(tm, W, row, path):
+    """The work at a glance, on real data (introduction): four keyframes of a window while the camera walks towards a
+    wall (the wall found in the map, striped), the radar echoes over the same seconds with that wall's distance at the
+    network's scale and at the radar's, and the scale error of every evaluated window, network vs radar."""
+    global PAINT
+    plt = _mpl()
+    g, t0, tt, rr, X, dd, hit = _segment(tm, row)
+    k, plane, s_r = int(row.janela), int(row.plano), float(row.escala_radar)
+    a_s, b_s = float(row.t_ini_s), float(row.t_fim_s)
+    kf = [int(i) for i in g["idx"] if a_s <= tm.t[int(i)] - t0 <= b_s]
+    tk_ = np.array([tm.t[i] - t0 for i in kf])
+    sel = [kf[int(np.argmin(np.abs(tk_ - x)))] for x in np.linspace(a_s, b_s, 4)]      # evenly spread in time
+    fig = plt.figure(figsize=(12, 6.8))
+    gs = fig.add_gridspec(2, 4, height_ratios=[1, 1.1], hspace=0.32, wspace=0.12)
+    gb = gs[1, :].subgridspec(1, 2, width_ratios=[3, 1], wspace=0.28)
+    PAINT = "stripes"
+    for n, i in enumerate(sel):
+        ax = fig.add_subplot(gs[0, n])
+        m, _ = _wall_mask(tm, k, i, g["planes"][plane])
+        _show_img(ax, i, m)
+        ax.set_title(f"({'abcd'[n]}) t = {_pt(tm.t[i] - t0 - a_s, 1)} s", fontsize=9.5)
+    PAINT = "solid"
+    ax = fig.add_subplot(gb[0, 0])
+    x = tt - (t0 + a_s)
+    ax.imshow(np.clip(X, 0, 30).T, origin="lower", aspect="auto", cmap="Greys", vmin=0, vmax=30,
+              extent=[x[0], x[-1], rr[0], rr[-1]], interpolation="nearest")
+    ax.plot(x, dd, color=GREY, ls="--", lw=2.4, label="parede no mapa da rede (×1)")
+    ax.plot(x, dd * s_r, color=ORANGE, lw=3, label=f"parede com a escala do radar (×{_pt(s_r, 3)})")
+    for n, i in enumerate(sel):
+        xi = tm.t[i] - t0 - a_s
+        ax.axvline(xi, color=BLUE, lw=0.8, ls=":")
+        ax.text(xi, 0.98, "abcd"[n], transform=ax.get_xaxis_transform(), ha="center", va="top", color=BLUE,
+                fontsize=9, fontweight="bold", bbox=dict(fc="w", ec="none", pad=0.5))
+    ax.set(xlim=(max(-0.4, x[0]), min(b_s - a_s + 0.4, x[-1])),
+           ylim=(max(0.3, np.nanmin(dd) - 0.5), min(4.1, np.nanmax(dd) * s_r + 0.5)),
+           xlabel="tempo (s)", ylabel="distância à câmera (m)")
+    ax.legend(loc="lower left", fontsize=8.5, frameon=True, facecolor="w", edgecolor="0.8", framealpha=0.95)
+    _comma(ax)
+    ax.set_title("(e) ecos do radar (mais escuro, mais forte) e a parede prevista pelo mapa", fontsize=10)
+    ax2 = fig.add_subplot(gb[0, 1])
+    w = W[W.judged]
+    vals = [(w.err_net.abs().mean(), w.err_P1G.abs().mean()), (w.err_net.abs().max(), w.err_P1G.abs().max())]
+    xs = np.arange(2)
+    ax2.bar(xs - 0.18, [v[0] for v in vals], 0.34, color="w", edgecolor="0.6", lw=1.4, label="rede sozinha")
+    ax2.bar(xs + 0.18, [v[1] for v in vals], 0.34, color=ORANGE, label="escala do radar")
+    for xi, (a_, b_) in zip(xs, vals):
+        ax2.text(xi - 0.18, a_ + 0.3, _pt(a_, 1), ha="center", fontsize=8.5, color="0.4")
+        ax2.text(xi + 0.18, b_ + 0.3, _pt(b_, 1), ha="center", fontsize=8.5, fontweight="bold")
+    ax2.set(xticks=xs, xticklabels=["média", "pior janela"], ylabel="erro de escala (%)",
+            ylim=(0, max(v[0] for v in vals) * 1.25))
+    _comma(ax2, which="y")
+    ax2.legend(fontsize=8, loc="upper left")
+    ax2.set_title(f"(f) as {len(w)} janelas avaliadas", fontsize=10)
+    _save(fig, path, pdf=True)
+
+
 def fig3(tm, W, row, path, pdf=False):
     plt = _mpl()
     g, t0, tt, rr, X, dd, hit = _segment(tm, row)
@@ -562,7 +809,7 @@ def fig3(tm, W, row, path, pdf=False):
     a1.axvline(1.0, color=GREY, ls="--", lw=2.6, label="rede")
     a1.axvline(s_a, color=SKY, ls="-.", lw=2.8, label="2ª mais votada")
     a1.axvline(s_r, color=ORANGE, lw=4.0, label="escolhida")
-    a1.axvline(s_t, color=GREEN, lw=2.2, dashes=(3, 2.5), label="tags (juiz)")      # dashed: the orange shows through
+    a1.axvline(s_t, color=GREEN, lw=2.2, dashes=(3, 2.5), label="AprilTags (validação)")      # dashed: the orange shows through
     a1.legend(loc="upper right", fontsize=8, handlelength=2.6)
     a1.set(xlim=(0.8, 1.4), ylim=(0, ymax), xlabel="escala candidata",
            ylabel="quadros com eco sobre a parede (%)")
@@ -626,7 +873,7 @@ def fig4(tm, W, path):
             f"de cada janela em relação às outras, e com isso os votos de todas as janelas podem ser postos numa "
             f"escala comum. (a) Uma linha por janela, mais escuro = mais votos. As janelas que viram uma parede de "
             f"frente ({n_vote} de {len(ks)}) concordam na mesma faixa, e as linhas vazias são janelas sem parede no "
-            f"feixe. Os traços verdes marcam onde as tags põem cada janela avaliada (juiz, fora do cálculo). (b) A "
+            f"feixe. Os traços verdes marcam onde as tags põem cada janela avaliada (referência de validação). (b) A "
             f"soma das linhas tem um pico único em g = ×{_pt(gsc, 3)}, e a escala de cada janela passa a ser g vezes o "
             f"tamanho dela no grafo de poses.")
 
@@ -694,7 +941,7 @@ def fig6(tm, W, row, S, tags, path, pdf=False):
         cm = lambda v: "0" if round(v) == 0 else f"{v:+.0f}".replace("-", "−")
         a1.text(1.02, yi, f"{cm((x0 - r.tag_z) * 100)} → {cm((x1 - r.tag_z) * 100)} cm",
                 transform=a1.get_yaxis_transform(), va="center", fontsize=9)
-    a1.plot([], [], "x", color=GREEN, ms=9, mew=2, label="régua (tamanho impresso da tag)")
+    a1.plot([], [], "x", color=GREEN, ms=9, mew=2, label="AprilTag (pose pelo tamanho conhecido)")
     a1.plot([], [], ms=7, label="mapa sem ajuste", **BEFORE)
     a1.plot([], [], "o", color=ORANGE, ms=7, label="mapa com a escala do radar")
     lo = min(q.map_z.min(), q.tag_z.min()) - 0.25
@@ -709,7 +956,7 @@ def fig6(tm, W, row, S, tags, path, pdf=False):
     e0 = float(np.median(np.abs(q.map_z - q.tag_z)) * 100)
     e1 = float(np.median(np.abs(q.map_z * s_r - q.tag_z)) * 100)
     return (f"Uma janela antes e depois do radar (janela {k}). (a) Quadro-chave com as tags rotuladas. (b) Distância "
-            f"de cada tag à câmera pela régua (o tamanho impresso da tag, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo "
+            f"de cada tag à câmera pela AprilTag (pose pelo tamanho conhecido, ×), pelo mapa Pi3X sem ajuste (círculo vazio) e pelo "
             f"mesmo mapa multiplicado pela escala que o radar escolheu, ×{_pt(s_r, 3)} (laranja). À direita, o erro de "
             f"cada tag antes e depois. A mediana cai de {_pt(e0, 1)} cm para {_pt(e1, 1)} cm. A escala não move nada "
             f"na imagem, só muda a que distância o mapa põe cada ponto.")
@@ -750,6 +997,11 @@ def all_figures(n=8, choice=None):
     cap = {}
     C.log("  figures 4, 5")
     fig1(FIG / "fig1_fluxo")
+    fig_parado(FIG / "fig_radar_parado")
+    fig_metodos(W, FIG / "fig_metodos")
+    fig_cdf(S, W, FIG / "fig_cdf_tags")
+    Wall = pd.read_csv(SRC / "windows.csv")
+    fig_redes(Wall[Wall["take"] == TAKE], FIG / "fig_redes")
     cap["fig4"] = fig4(tm, W, FIG / "fig4_percurso_vota")
     cap["fig5"] = fig5(W, FIG / "fig5_erro_por_janela")
     cands = {"fig2": [], "fig3": [], "fig6": []}
@@ -775,6 +1027,10 @@ def all_figures(n=8, choice=None):
                       fig3=lambda: fig3(tm, W, r, FIG / FINAL[fig], pdf=True),
                       fig6=lambda: fig6(tm, W, r, S, tags, FIG / FINAL[fig], pdf=True))[fig]
             cap[fig] = fn()
+            if fig == "fig3":                                     # the introduction's figure uses the same stretch
+                fig0(tm, W, r, FIG / "fig0_visao_geral")
+            if fig == "fig2":
+                fig_iso(tm, W, r, FIG / "fig_iso_janela")
             if fig == "fig2":                                     # A/B: the same figure with a striped wall
                 global PAINT
                 PAINT = "stripes"
@@ -798,13 +1054,13 @@ CHOICE_USED: dict = {}
 
 
 def gallery(cap, cands):
-    out = ["<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'><title>Figuras do radar como régua</title>",
+    out = ["<!DOCTYPE html><html lang='pt-BR'><head><meta charset='utf-8'><title>Figuras da estimação de escala pelo radar</title>",
            "<style>body{font-family:system-ui,sans-serif;max-width:1700px;margin:20px auto;padding:0 16px;color:#222}"
            "h2{margin-top:36px;border-top:2px solid #ddd;padding-top:14px}.grid{display:grid;"
            "grid-template-columns:repeat(2,1fr);gap:18px}.card{border:1px solid #ddd;border-radius:6px;padding:8px}"
            ".card img,.one img{width:100%}.one{max-width:950px}.cap{font-size:13px;line-height:1.4;color:#333}"
            ".tag{font-weight:bold;font-size:15px}code{background:#f3f3f3;padding:1px 4px}</style></head><body>",
-           "<h1>O radar como régua: figuras e legendas</h1>",
+           "<h1>Estimação de escala pelo radar: figuras e legendas</h1>",
            "<p>Pi3X, caminhada interna. A Figura 1 é a Figura 18 do TCC (radar parado, pessoa com tag). Nas "
            "Figuras 2, 3 e 6, a versão final usa a opção escolhida, e as outras ficam abaixo para comparar "
            "(make radar-figs RF_ARGS='--fig2 N --fig3 N --fig6 N').</p>"]
