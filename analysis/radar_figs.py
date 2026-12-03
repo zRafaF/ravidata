@@ -299,6 +299,9 @@ FIG = SRC / "figuras"
 CAND = FIG / "candidatos"
 GREY, ORANGE, GREEN, BLUE, SKY = "0.45", "#E69F00", "#009E73", "#0072B2", "#56B4E9"
 PAINT = "solid"                                   # how the wall is painted in figure 2: "solid" or "stripes"
+WALL = (0.0, 0.447, 0.698)                        # colour of the wall painted on images (style hook, analysis/fig_style.py)
+VOTE_CMAP = "Blues"                               # colour map of the vote image in figure 4 (style hook)
+STYLE_RC: dict = {}                               # extra matplotlib settings of the current style (style hook)
 BEFORE = dict(marker="o", ls="none", mfc="w", mec="0.6", mew=1.4, alpha=0.8)   # "without the radar": light, hollow
 _RAD: dict = {}
 
@@ -314,6 +317,7 @@ def _mpl():
     plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False,
                          "axes.titlesize": 10, "axes.titleweight": "bold", "axes.titlelocation": "left",
                          "legend.frameon": False, "savefig.dpi": 200, "savefig.bbox": "tight"})
+    plt.rcParams.update(STYLE_RC)
     return plt
 
 
@@ -386,7 +390,7 @@ def _show_img(ax, i, mask=None):
     img = plt.imread(_img(i)).astype(float)
     img = img / 255 if img.max() > 1 else img
     if mask is not None:
-        col = np.array([0.0, 0.447, 0.698])
+        col = np.array(WALL)
         img = img.copy()
         if PAINT == "stripes":                    # diagonal stripes + outline: the wall stays visible underneath
             from scipy.ndimage import binary_erosion
@@ -572,7 +576,7 @@ def fig_iso(tm, W, row, path, stride=2):
         on[on] = tree.query(Xw[on])[0] < near
         stripe = ((uu[ok] + vv[ok]) // 6) % 2 == 0
         paint = on & stripe
-        rgb[paint] = 0.25 * rgb[paint] + 0.75 * np.array([0.0, 0.447, 0.698])
+        rgb[paint] = 0.25 * rgb[paint] + 0.75 * np.array(WALL)
         pts.append(Xw); cols.append(rgb)
     P = np.concatenate(pts); RGB = (np.clip(np.concatenate(cols), 0, 1) * 255).astype(np.uint8)
     # frame: up from gravity, forward = camera heading at tau projected on the floor, origin under the camera
@@ -687,7 +691,7 @@ def fig_cdf(S, W, path):
     x = np.linspace(0, 30, 301)
     for col, lab, kw in (("err_cm_rede", "rede sozinha", dict(color=GREY, ls="--", lw=2)),
                          ("err_cm_P1G", "escala do radar (P1G)", dict(color=ORANGE, lw=2.6)),
-                         ("err_cm_tags_sem_a_tag", "limite: escala das outras tags", dict(color=GREEN, lw=1.6, ls=":"))):
+                         ("err_cm_tags_sem_a_tag", "escala das outras tags", dict(color=GREEN, lw=1.6, ls=":"))):
         e = q[col].abs().dropna().to_numpy()
         ax.plot(x, [(e <= v).mean() * 100 for v in x], label=lab, **kw)
     ax.axvline(8, color="0.5", lw=0.8)
@@ -847,7 +851,7 @@ def fig4(tm, W, path):
     fig, (a0, a1) = plt.subplots(2, 1, figsize=(8, 6.2), sharex=True, gridspec_kw=dict(height_ratios=[2.2, 1]))
     edges = np.exp(RS.LOG_LO + np.arange(RS.NBIN + 1) * RS.DL)          # bins are uniform in log scale
     ib = np.flatnonzero(xs)
-    a0.pcolormesh(edges[ib[0]:ib[-1] + 2], np.arange(len(ks) + 1) - 0.5, rows[:, xs], cmap="Blues",
+    a0.pcolormesh(edges[ib[0]:ib[-1] + 2], np.arange(len(ks) + 1) - 0.5, rows[:, xs], cmap=VOTE_CMAP,
                   vmin=0, vmax=np.percentile(rows[rows > 0], 99), shading="flat")
     a0.set_ylim(len(ks) - 0.5, -0.5)
     Wi = W.set_index("window")
