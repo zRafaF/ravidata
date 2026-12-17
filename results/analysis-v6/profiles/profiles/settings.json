@@ -1,0 +1,12 @@
+{
+ "cones": [
+  28,
+  45,
+  60
+ ],
+ "bin_m": 0.04,
+ "inc_steep_deg": 60.0,
+ "obstacle_above_floor_m": 0.12,
+ "window_s": 4.0,
+ "model": "pi3x"
+}

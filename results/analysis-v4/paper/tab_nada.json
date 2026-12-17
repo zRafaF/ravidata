@@ -1,0 +1,157 @@
+{
+ "near_m": 0.6,
+ "tol_m": 0.08,
+ "classes": [
+  "out",
+  "rig",
+  "none"
+ ],
+ "takes": {
+  "indoor_course": {
+   "returns": 17126,
+   "nothing": 1398,
+   "out": {
+    "n": 896,
+    "share_of_nothing": 0.6409155937052933,
+    "share_of_returns": 0.052318112810930746,
+    "r_q10_50_90": [
+     0.6274183959205726,
+     1.0184298233102846,
+     1.4605183020492332
+    ],
+    "zero_doppler": 0.3439024390243902
+   },
+   "rig": {
+    "n": 107,
+    "share_of_nothing": 0.0765379113018598,
+    "share_of_returns": 0.0062478103468410606,
+    "r_q10_50_90": [
+     0.32625370771672413,
+     0.47152939548317885,
+     0.5634984501150585
+    ],
+    "zero_doppler": 0.7837837837837838
+   },
+   "none": {
+    "n": 395,
+    "share_of_nothing": 0.2825464949928469,
+    "share_of_returns": 0.02306434660749737,
+    "r_q10_50_90": [
+     0.7023555475694548,
+     1.1200639579003533,
+     1.4401068124057277
+    ],
+    "zero_doppler": 0.3112033195020747
+   }
+  },
+  "outdoor_course": {
+   "returns": 8945,
+   "nothing": 1402,
+   "out": {
+    "n": 99,
+    "share_of_nothing": 0.07061340941512126,
+    "share_of_returns": 0.01106763555058692,
+    "r_q10_50_90": [
+     0.4606732494237865,
+     0.8944072308774595,
+     1.4026442798699927
+    ],
+    "zero_doppler": 0.35
+   },
+   "rig": {
+    "n": 1166,
+    "share_of_nothing": 0.8316690442225392,
+    "share_of_returns": 0.13035215204024594,
+    "r_q10_50_90": [
+     0.3577519702332407,
+     0.40197019222093044,
+     0.5082847859663292
+    ],
+    "zero_doppler": 0.9543726235741445
+   },
+   "none": {
+    "n": 137,
+    "share_of_nothing": 0.09771754636233952,
+    "share_of_returns": 0.015315818893236445,
+    "r_q10_50_90": [
+     0.6228083240198126,
+     0.7850522496733978,
+     1.4423502365363836
+    ],
+    "zero_doppler": 0.4375
+   }
+  },
+  "carried": {
+   "returns": 26071,
+   "nothing": 2800,
+   "out": {
+    "n": 995,
+    "share_of_nothing": 0.35535714285714287,
+    "share_of_returns": 0.03816501093168655,
+    "r_q10_50_90": [
+     0.5755054729163291,
+     1.0134755190771345,
+     1.4519111549149
+    ],
+    "zero_doppler": 0.34444444444444444
+   },
+   "rig": {
+    "n": 1273,
+    "share_of_nothing": 0.4546428571428571,
+    "share_of_returns": 0.04882819991561505,
+    "r_q10_50_90": [
+     0.3538966769783591,
+     0.4048000241196743,
+     0.5175949145788095
+    ],
+    "zero_doppler": 0.9333333333333333
+   },
+   "none": {
+    "n": 532,
+    "share_of_nothing": 0.19,
+    "share_of_returns": 0.020405814890107784,
+    "r_q10_50_90": [
+     0.6723831749459469,
+     0.9490312094539278,
+     1.4412785351910995
+    ],
+    "zero_doppler": 0.31906614785992216
+   }
+  }
+ },
+ "cuts": {
+  "indoor_course": {
+   "precision": 0.8807076959009693,
+   "min_range": {
+    "precision": 0.8894239343677546,
+    "obstacle_lost": 0.008088576543128001,
+    "returns_kept": 0.9821908209739577
+   },
+   "precision_2d": 0.8688524590163934,
+   "no_zero_doppler": {
+    "precision": 0.8924772036474165,
+    "obstacle_lost": 0.22920426579163244,
+    "returns_kept": 0.750392017106201
+   }
+  },
+  "outdoor_course": {
+   "precision": 0.606036892118502,
+   "min_range": {
+    "precision": 0.6993793638479442,
+    "obstacle_lost": 0.0022136137244050946,
+    "returns_kept": 0.864617104527669
+   },
+   "precision_2d": 0.6753246753246753,
+   "no_zero_doppler": {
+    "precision": 0.724602792489167,
+    "obstacle_lost": 0.29409005628517826,
+    "returns_kept": 0.6579030725372189
+   }
+  }
+ },
+ "ground_nearest_share": {
+  "indoor_course": 0.20144628099173553,
+  "outdoor_course": 0.5036101083032491
+ },
+ "note": "raw 12 dB returns, +-45 deg labels; out = mapped surface at the range up to 90 deg off boresight not counted by the +-45 deg first-surface profile; rig = no such surface and r < near_m; none = neither"
+}

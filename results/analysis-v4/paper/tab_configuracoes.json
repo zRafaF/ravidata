@@ -1,0 +1,62 @@
+{
+ "rows": [
+  {
+   "config": "tcc-1d-40mm",
+   "dims": "1D",
+   "bandwidth_ghz": 3.75,
+   "range_bins": 128,
+   "bin_cm": 4.0,
+   "range_max_m": 5.12,
+   "chirps": 4,
+   "doppler_bins": 1,
+   "v_res_ms": null,
+   "v_max_ms": null,
+   "frame_period_ms": 30,
+   "fps_measured": 33.57951609040248,
+   "lost_pct": 0.13157894736842105,
+   "jitter_ms": 3.3267110558607875,
+   "recordings": 11,
+   "frames": 15230,
+   "temporal_noise_db": -50.571242476164784
+  },
+  {
+   "config": "tcc-2d-40mm-12fps",
+   "dims": "2D",
+   "bandwidth_ghz": 3.75,
+   "range_bins": 128,
+   "bin_cm": 4.0,
+   "range_max_m": 5.12,
+   "chirps": 1,
+   "doppler_bins": 16,
+   "v_res_ms": 0.25,
+   "v_max_ms": 2.0,
+   "frame_period_ms": 80,
+   "fps_measured": 11.390154292336135,
+   "lost_pct": 9.240675488998779,
+   "jitter_ms": 26.82225945999413,
+   "recordings": 8,
+   "frames": 3687,
+   "temporal_noise_db": -57.341129738538974
+  },
+  {
+   "config": "tcc-2d-40mm",
+   "dims": "2D",
+   "bandwidth_ghz": 3.75,
+   "range_bins": 128,
+   "bin_cm": 4.0,
+   "range_max_m": 5.12,
+   "chirps": 1,
+   "doppler_bins": 16,
+   "v_res_ms": 0.25,
+   "v_max_ms": 2.0,
+   "frame_period_ms": 50,
+   "fps_measured": 17.96116304828772,
+   "lost_pct": 10.227611940298507,
+   "jitter_ms": 19.83890395779014,
+   "recordings": 10,
+   "frames": 6476,
+   "temporal_noise_db": -56.980628889129164
+  }
+ ],
+ "note": "bandwidth from the configuration notes (B = c / 2 * bin); fps, loss and jitter: medians over the recordings (analysis-v4 timing); temporal noise: median over 0.3-4.1 m, RX, static takes"
+}

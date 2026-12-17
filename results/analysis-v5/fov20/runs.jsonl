@@ -1,0 +1,2 @@
+{"time": "2026-11-19 04:43:25", "step": "seed", "quick": false, "seconds": 0.1, "commit": "d44d6af", "python": "3.12.13", "args": {"from_run": "analysis-v4", "copied": ["tags.parquet", "extrinsic.json", "angle_calib.json", "calib_targets.parquet", "calib_moving.parquet"], "already_there": []}}
+{"time": "2026-11-19 04:46:36", "step": "truth", "quick": false, "seconds": 190.3, "commit": "d44d6af", "python": "3.12.13", "args": {"model": "pi3x", "takes": ["indoor_course", "outdoor_course"], "arc_half_deg": 20.0, "arc_el_half_deg": 20.0, "via": "analysis.v5"}}
